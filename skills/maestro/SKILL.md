@@ -41,13 +41,11 @@ Opus 5.5 and Sonnet 5.5 by ID and uses aliases for the other tiers:
 - `sonnet` selects the current Sonnet family. Use a Sonnet worker at `medium`
   or `high` effort for well-specified, low-risk, mechanical work.
 
-### Opus vs Fable since Opus 5
+### Opus or Fable
 
-Opus 5 delivers near-Fable results on most measured software tasks — within
-about half a percent of Fable 5 on agentic coding benchmarks, ahead of it on
-some computer-use and problem-solving evaluations — at half the token price
-($5/$25 versus $10/$50 per million input/output tokens). On benchmark and cost
-evidence alone, Opus wins the default slot, and this skill treats it that way.
+Opus matches Fable on most routine software work at about half the token
+price, so Opus takes the default slot. Check current prices on the Claude
+pricing page rather than relying on figures copied into this skill.
 
 What benchmarks do not capture is Fable's remaining edge as a generalist: it is
 the stronger model for delicate, ambiguous, high-stakes judgment where the cost
@@ -150,9 +148,8 @@ session's model instead of always using a cheaper tier. Built-in Explore and
 Plan also skip `CLAUDE.md` and the parent session's git status. This is useful
 for fast generic search but can hide repository rules or working-tree context.
 Use `maestro-economical-explorer` when model cost must be explicit or when the
-normal custom-agent startup context matters. It pins the documented `haiku`
-alias and omits `effort` because current Claude Code does not list Haiku among
-the models supporting adaptive effort. Its tools are deliberately read-only;
+normal custom-agent startup context matters. It pins the `haiku` alias and
+leaves `effort` at that model's default. Its tools are deliberately read-only;
 include any task-specific conventions in its prompt anyway.
 
 ## Phase 2: delegate bounded implementation
