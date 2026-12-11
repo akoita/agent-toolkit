@@ -87,6 +87,36 @@ remain the recommended complete path:
 See [Updating](updating.md) and [Uninstalling](uninstalling.md) for the matching
 skills CLI commands and native-agent lifecycle.
 
+## Agent Forge
+
+[Agent Forge](https://github.com/akoita/agent-forge) 0.12 and later reads
+skills from `.agents/skills/` in the project and in your home directory, the
+same folders Codex uses. It needs no plugin and no agent definitions. See the
+[compatibility table](../README.md#agent-forge-compatibility) for which skills
+are supported.
+
+Install with the skills CLI's neutral `universal` target. Omit `-g` to install
+into the current project's `.agents/skills/`:
+
+```bash
+npx skills add akoita/agent-toolkit --skill security-review -g -a universal
+npx skills add akoita/agent-toolkit --skill document-software -g -a universal
+```
+
+Or point Agent Forge at a checkout of this repository, in `agent-forge.toml`:
+
+```toml
+[skills]
+extra_dirs = ["/path/to/agent-toolkit/skills"]
+```
+
+Check what was found with `/skills` in `agent-forge chat`. A run lists the
+skills to the model, which loads one when the task matches its description.
+
+Agent Forge runs a skill's scripts only inside its sandbox, which has no
+network by default. Scanners and other tools a skill calls must be in the
+sandbox image. Steps that fetch from the internet need `--network-mode`.
+
 ## Agent-led install
 
 The [setup-agent-toolkit](../tools/setup-agent-toolkit/SKILL.md) skill lets an
@@ -153,6 +183,9 @@ configuration: compare and back them up rather than overwriting them.
 | --- | --- | --- |
 | Personal, all projects | `~/.claude/skills/`, `~/.claude/agents/` | `~/.agents/skills/`, `$CODEX_HOME/agents/` |
 | Single project | `.claude/skills/`, `.claude/agents/` | `.agents/skills/`, `.codex/agents/` |
+
+Agent Forge reads `.agents/skills/` in both scopes, plus `.claude/skills/` and
+`.agent-forge/skills/`. It has no separate agent folder.
 
 Install once per environment. Windows and WSL have separate homes and
 configuration directories, so a skill installed in one is not visible in the
