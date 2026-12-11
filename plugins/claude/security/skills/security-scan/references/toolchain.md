@@ -78,7 +78,7 @@ in review even though the tool accepts its absence.
 ### Ruby
 
 ```bash
-brakeman -f sarif -o brakeman.sarif          # v8.1.0
+brakeman -f sarif -o brakeman.sarif          # v8.1.1
 ```
 
 Rails-aware, and considerably more accurate on a Rails application than any
@@ -108,7 +108,7 @@ cargo deny check                  # licences, bans, advisories, sources
 ### osv-scanner — the default
 
 ```bash
-osv-scanner scan source -r ./ --format sarif --output osv.sarif   # v2.7.0
+osv-scanner scan source -r ./ --format sarif --output osv.sarif   # v2.7.1
 ```
 
 Exit codes are 0 (packages found, no vulnerabilities), 1 (vulnerabilities
@@ -127,7 +127,7 @@ osv-scanner scan source -r ./ --offline-vulnerabilities --download-offline-datab
 
 ```bash
 trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL \
-  --ignore-unfixed --exit-code 1 --format sarif -o trivy.sarif .   # v0.76.1
+  --ignore-unfixed --exit-code 1 --format sarif -o trivy.sarif .   # v0.77.0
 ```
 
 One binary covers dependencies, secrets, and misconfiguration. Note that Trivy
@@ -142,8 +142,8 @@ a recent database is already present.
 ### syft plus grype — SBOM first
 
 ```bash
-syft . -o cyclonedx-json=sbom.cdx.json                       # v1.56.0
-grype sbom:./sbom.cdx.json -o sarif --fail-on high            # v0.121.1
+syft . -o cyclonedx-json=sbom.cdx.json                       # v1.57.2
+grype sbom:./sbom.cdx.json -o sarif --fail-on high            # v0.122.1
 ```
 
 Use this split when the SBOM is a deliverable in its own right — for a release,
@@ -185,7 +185,7 @@ alert under years of rotated test keys.
 ### trufflehog
 
 ```bash
-trufflehog git file://. --results=verified --json --fail     # v3.99.8
+trufflehog git file://. --results=verified --json --fail     # v3.100.1
 ```
 
 AGPL-3.0, so check the licence position before embedding it in a product;
@@ -218,7 +218,7 @@ comments still work there, so a migration does not require rewriting them.
 ### checkov — Terraform-heavy repositories
 
 ```bash
-pip install checkov                                          # 3.4.3
+pip install checkov                                          # 3.4.14
 checkov -d . --compact --framework terraform,kubernetes \
   --output sarif --output-file-path .
 ```
@@ -310,7 +310,7 @@ application is supposed to do.
 ### schemathesis
 
 ```bash
-uvx schemathesis run https://app/openapi.json --checks all -n 100       # v4.33.0
+uvx schemathesis run https://app/openapi.json --checks all -n 100       # v4.35.3
 ```
 
 The best free API fuzzer and cheap enough to run on a pull request. Its

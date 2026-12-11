@@ -95,12 +95,12 @@ Accessed 2026-11-17.
 | https://github.com/anthropics/claude-code-security-review | Anthropic | Action, prompt-injection warning |
 | https://claude.com/product/claude-security | Anthropic | `claude-security` plugin and app |
 | https://code.claude.com/docs/en/security-guidance | Anthropic | `security-guidance` plugin |
-| https://support.claude.com/en/articles/14604842 | Anthropic | Cyber Verification Program (updated 2026-10-06) |
+| https://support.claude.com/en/articles/14604842-cyber-verification-program | Anthropic | Cyber Verification Program (updated 2026-10-06) |
 | https://github.com/openai/codex-security | OpenAI | Codex Security CLI and SDK |
 | https://cloud.google.com/blog/products/identity-security/find-and-fix-software-vulnerabilities-with-codemender | Google | CodeMender |
 | https://deepmind.google/fairwind-program/ | Google DeepMind | Fairwind Program |
 | https://github.com/gemini-cli-extensions/security | Google | Gemini CLI Security extension |
-| https://docs.github.com/en/code-security/concepts/code-scanning/copilot-autofix-for-code-scanning | GitHub | Copilot Autofix |
+| https://docs.github.com/en/code-security/concepts/code-scanning/autofix-for-code-scanning | GitHub | Copilot Autofix |
 | https://github.com/protectai/vulnhuntr | Protect AI | Vulnhuntr |
-| https://docs.semgrep.dev/semgrep-assistant/overview | Semgrep | Semgrep Multimodal |
-| https://docs.snyk.io/scan-with-snyk/snyk-code/manage-code-vulnerabilities/fix-code-vulnerabilities-automatically | Snyk | Snyk Agent Fix |
+| https://docs.semgrep.dev/semgrep-multimodal/overview | Semgrep | Semgrep Multimodal |
+| https://docs.snyk.io/scan-fix-and-prevent/scan-with-snyk/snyk-code/manage-code-vulnerabilities/fix-code-vulnerabilities-automatically | Snyk | Snyk Agent Fix |
