@@ -87,10 +87,10 @@ A manual install is removed by deleting what it created.
 
 ## Model routing
 
-Audit and threat modeling are judgment work: run them on `gpt-5.6-sol` at high
+Audit and threat modeling are judgment work: run them on `gpt-6.1-sol` at high
 effort, and raise effort further when a wrong framing of a trust boundary would
 be expensive to discover late. Running the toolchain, collecting SARIF, and
-normalizing output is mechanical: `gpt-5.6-terra` at medium effort is enough,
+normalizing output is mechanical: `gpt-6-luna` at medium effort is enough,
 and the deterministic result does not improve with a larger model.
 
 Diff review sits in between. It runs often enough that cost matters, so start
