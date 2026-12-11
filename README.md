@@ -1,7 +1,7 @@
 # agent-toolkit
 
 Project-agnostic agent skills, workers, and plugin packages for Claude Code and
-Codex. Both platforms are first-class; platform-specific configuration stays
+Codex. Most skills also run in [Agent Forge](#agent-forge-compatibility). Both platforms are first-class; platform-specific configuration stays
 isolated so each tool loads only the format it understands.
 
 > **Experimental.** Used regularly by the maintainer, but not comprehensively
@@ -25,6 +25,37 @@ packages are deliberately excluded from this compatibility claim. Native
 marketplace installation remains the recommended complete path for both
 platforms. The [compatibility decision](docs/decisions/0002-portable-codex-packages.md)
 records the mapping and boundary.
+
+## Agent Forge compatibility
+
+[Agent Forge](https://github.com/akoita/agent-forge) 0.12 and later loads
+skills from the `.agents/skills/` folder of a project or the home directory.
+Install a skill there with the skills CLI's neutral `universal` target, or see
+[Installation](docs/installation.md#agent-forge):
+
+```bash
+npx skills add akoita/agent-toolkit --skill security-review -a universal
+```
+
+| Skill | Agent Forge | Notes |
+| --- | --- | --- |
+| `security-review` | Supported | Recorded run found all three planted flaws. |
+| `security-audit` | Supported | Scanners run only if they are in the sandbox image. |
+| `security-scan` | Supported | Lists missing scanners with install commands. The sandbox has no network by default. |
+| `security-supply-chain` | Supported | Online lookups need sandbox network (`--network-mode`). |
+| `security-threat-model` | Supported | |
+| `security-smart-contracts` | Supported | Slither and Aderyn must be in the sandbox image. |
+| `security-ai` | Supported | |
+| `document-software` | Supported | Recorded run used the skill's own scripts in the sandbox. |
+| `plan-milestone` | Supported | Reading the tracker needs sandbox network. Not live-tested. |
+| `project-baseline` | Supported | Install the skills it delegates to, such as `document-software`. |
+| `maestro` | Not supported | Needs Claude Code named subagents and agent teams. |
+| `codex-maestro` | Not supported | Needs Codex custom agents. |
+| `setup-agent-toolkit` | Not supported | Installs and configures Claude Code and Codex only. |
+
+Every skill in `skills/` loads in Agent Forge without warnings; CI checks this
+with Agent Forge's own loader. The [recorded runs](docs/evaluations/agent-forge/README.md)
+are the evidence for the two marked rows.
 
 ## What it ships
 

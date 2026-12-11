@@ -99,7 +99,9 @@ applies to one skill belongs with that skill, not at the end of the README.
    `tests/test_skills_cli_catalog.py`, then run the sync script to create its
    mirrors — `skills/<skill>/` always, plus the other platform's package when
    the skill is shared.
-6. Add a row to the skills table in the root README.
+6. Add a row to the skills table in the root README, and one to its Agent Forge
+   compatibility table. A skill that needs another platform's features goes in
+   `UNSUPPORTED` in `tests/test_agent_forge_compatibility.py`.
 7. Add package tests mirroring `tests/test_claude_plugin_package.py` or
    `tests/test_codex_plugin_package.py`.
 

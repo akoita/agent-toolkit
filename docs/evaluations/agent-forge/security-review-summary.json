@@ -1,0 +1,21 @@
+{
+  "run_id": "218b2cc1-d817-4e93-bb6c-599030b78a9d",
+  "state": "completed",
+  "task": "Review the security of the changes on this branch (feature/search) compared with main. Report what you find; do not change any files.",
+  "model": "gemini-4-hydrogen",
+  "duration_seconds": 69.40337,
+  "iterations": 4,
+  "tokens": {
+    "prompt": 24534,
+    "completion": 2279,
+    "total": 26813
+  },
+  "estimated_cost_usd": 0.023551875,
+  "llm_calls": 4,
+  "tool_invocations": 6,
+  "created_at": "2026-12-11T18:55:41.017000+00:00",
+  "completed_at": "2026-12-11T18:56:50.420370+00:00",
+  "reported_models": [
+    "gemini-4-hydrogen"
+  ]
+}
