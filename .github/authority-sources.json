@@ -42,11 +42,11 @@
       "id": "brakeman",
       "kind": "rubygems",
       "package": "brakeman",
-      "pinned": "8.1.0",
-      "marker": "# v8.1.0",
+      "pinned": "8.1.1",
+      "marker": "# v8.1.1",
       "publisher": "presidentbeef",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "eslint-plugin-security",
@@ -62,41 +62,41 @@
       "id": "osv-scanner",
       "kind": "github-release",
       "package": "google/osv-scanner",
-      "pinned": "2.7.0",
-      "marker": "# v2.7.0",
+      "pinned": "2.7.1",
+      "marker": "# v2.7.1",
       "publisher": "google",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "trivy",
       "kind": "github-release",
       "package": "aquasecurity/trivy",
-      "pinned": "0.76.1",
-      "marker": "# v0.76.1",
+      "pinned": "0.77.0",
+      "marker": "# v0.77.0",
       "publisher": "aquasecurity",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "syft",
       "kind": "github-release",
       "package": "anchore/syft",
-      "pinned": "1.56.0",
-      "marker": "# v1.56.0",
+      "pinned": "1.57.2",
+      "marker": "# v1.57.2",
       "publisher": "anchore",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "grype",
       "kind": "github-release",
       "package": "anchore/grype",
-      "pinned": "0.121.1",
-      "marker": "# v0.121.1",
+      "pinned": "0.122.1",
+      "marker": "# v0.122.1",
       "publisher": "anchore",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "gitleaks",
@@ -112,21 +112,21 @@
       "id": "trufflehog",
       "kind": "github-release",
       "package": "trufflesecurity/trufflehog",
-      "pinned": "3.99.8",
-      "marker": "# v3.99.8",
+      "pinned": "3.100.1",
+      "marker": "# v3.100.1",
       "publisher": "trufflesecurity",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "checkov",
       "kind": "pypi",
       "package": "checkov",
-      "pinned": "3.4.3",
-      "marker": "# 3.4.3",
+      "pinned": "3.4.14",
+      "marker": "# 3.4.14",
       "publisher": "bridgecrew",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "kube-linter",
@@ -162,11 +162,11 @@
       "id": "schemathesis",
       "kind": "pypi",
       "package": "schemathesis",
-      "pinned": "4.33.0",
-      "marker": "# v4.33.0",
+      "pinned": "4.35.3",
+      "marker": "# v4.35.3",
       "publisher": "schemathesis",
       "files": ["plugins/portable/security/skills/security-scan/references/toolchain.md"],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-11"
     },
     {
       "id": "aflplusplus",
@@ -294,7 +294,7 @@
     {
       "id": "anthropic-cyber-verification-program",
       "kind": "url",
-      "url": "https://support.claude.com/en/articles/14604842",
+      "url": "https://support.claude.com/en/articles/14604842-cyber-verification-program",
       "publisher": "anthropic",
       "claim": "The Cyber Verification Program reduces cyber safeguards for vetted defenders on paid plans; it is not a tool.",
       "files": ["plugins/portable/security/skills/security-audit/references/llm-security-tools.md"],
@@ -344,7 +344,7 @@
     {
       "id": "github-copilot-autofix",
       "kind": "url",
-      "url": "https://docs.github.com/en/code-security/concepts/code-scanning/copilot-autofix-for-code-scanning",
+      "url": "https://docs.github.com/en/code-security/concepts/code-scanning/autofix-for-code-scanning",
       "publisher": "github",
       "claim": "Copilot Autofix suggests fixes for CodeQL alerts, free on public repositories, with no training on alert data.",
       "files": ["plugins/portable/security/skills/security-audit/references/llm-security-tools.md"],
@@ -364,7 +364,7 @@
     {
       "id": "semgrep-assistant-overview",
       "kind": "url",
-      "url": "https://docs.semgrep.dev/semgrep-assistant/overview",
+      "url": "https://docs.semgrep.dev/semgrep-multimodal/overview",
       "publisher": "semgrep",
       "claim": "Semgrep Multimodal (formerly Assistant) triages and autofixes inside the Semgrep AppSec Platform.",
       "files": ["plugins/portable/security/skills/security-audit/references/llm-security-tools.md"],
@@ -374,7 +374,7 @@
     {
       "id": "snyk-agent-fix",
       "kind": "url",
-      "url": "https://docs.snyk.io/scan-with-snyk/snyk-code/manage-code-vulnerabilities/fix-code-vulnerabilities-automatically",
+      "url": "https://docs.snyk.io/scan-fix-and-prevent/scan-with-snyk/snyk-code/manage-code-vulnerabilities/fix-code-vulnerabilities-automatically",
       "publisher": "snyk",
       "claim": "Snyk Agent Fix (formerly DeepCode AI Fix) fixes Snyk Code findings and rescans.",
       "files": ["plugins/portable/security/skills/security-audit/references/llm-security-tools.md"],
