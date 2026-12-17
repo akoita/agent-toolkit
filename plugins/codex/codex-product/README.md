@@ -1,0 +1,55 @@
+# codex-product
+
+Prepare the decisions that surround implementation, for Codex. Coding
+agents cover the code. This bundle covers why a product exists, for whom,
+and when to stop, for a solo developer or a small team.
+
+> **Experimental.** Each record type is kept only while trials show it leads
+> to decisions a plain checklist does not.
+
+The bundle ships `product-file`, which:
+
+- drafts a one-page **Direction record**: who the product is for, the
+  problem, measurable goals, non-goals, constraints, horizon and stop
+  conditions;
+- argues the opposite case before the owner decides, and never marks a
+  record as decided itself;
+- checks records for missing fields, missing sections and reviews that are
+  due.
+
+Records are plain Markdown. They borrow vocabulary from recognised standards
+(the Direction record is aligned with TOGAF ADM Phase A) in a just-enough
+form. They are not a certification and not legal advice.
+
+## Install
+
+```bash
+codex plugin marketplace add .
+codex plugin add codex-product@agent-toolkit
+```
+
+For an individual skill installation without the plugin:
+
+```bash
+npx skills add akoita/agent-toolkit --skill product-file -g -a codex
+```
+
+## Use it
+
+Ask the agent to draft a Direction record for the project. It reads the
+repository, asks at most five questions, writes the draft with the opposite
+case, and hands it to you to decide. Records live in `docs/product/` unless
+you name another folder, such as a private one outside the repository.
+
+## Check the records
+
+From the skill directory:
+
+```bash
+python3 scripts/records_check.py /path/to/records
+python3 scripts/records_check.py /path/to/records --check
+```
+
+The first prints one row per record with its problems. The second exits 1
+when a record has a problem, including a review that is due; run it in CI or
+on a schedule. `references/record-format.md` lists every check.

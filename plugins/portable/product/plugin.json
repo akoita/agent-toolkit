@@ -1,0 +1,63 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "product",
+  "version": "0.7.21",
+  "description": "Prepare the decision records that surround implementation (product direction, goals, stop conditions) for a person to decide, and check them for due reviews.",
+  "author": {
+    "name": "Aboubakar Koïta",
+    "url": "https://github.com/akoita"
+  },
+  "homepage": "https://github.com/akoita/agent-toolkit",
+  "repository": "https://github.com/akoita/agent-toolkit",
+  "keywords": [
+    "product",
+    "strategy",
+    "decisions",
+    "requirements",
+    "governance",
+    "architecture"
+  ],
+  "extensions": {
+    "io.github.akoita.agent-toolkit": {
+      "adapters": {
+        "claude": {
+          "name": "product",
+          "description": "Prepare product decision records (direction, goals, stop conditions) for Claude Code: draft, argue the opposite case, and leave the decision to a named person.",
+          "marketplace": {
+            "source": "./plugins/claude/product",
+            "description": "Prepare product decision records for a person to decide, starting with product direction."
+          }
+        },
+        "codex": {
+          "name": "codex-product",
+          "description": "Prepare product decision records (direction, goals, stop conditions) for Codex: draft, argue the opposite case, and leave the decision to a named person.",
+          "interface": {
+            "displayName": "Codex Product",
+            "shortDescription": "Prepare product decision records.",
+            "longDescription": "Draft the records that surround implementation, starting with product direction, argue the opposite case, and check records for missing fields and due reviews. A named person takes each decision.",
+            "developerName": "Aboubakar Koïta",
+            "category": "Developer Tools",
+            "capabilities": [
+              "Read",
+              "Write"
+            ],
+            "defaultPrompt": [
+              "Use Codex Product to draft a Direction record for this project."
+            ]
+          },
+          "marketplace": {
+            "source": {
+              "source": "local",
+              "path": "./plugins/codex/codex-product"
+            },
+            "policy": {
+              "installation": "AVAILABLE",
+              "authentication": "ON_INSTALL"
+            },
+            "category": "Developer Tools"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "product",
+  "version": "0.7.21",
+  "description": "Prepare product decision records (direction, goals, stop conditions) for Claude Code: draft, argue the opposite case, and leave the decision to a named person.",
+  "author": {
+    "name": "Aboubakar Koïta"
+  },
+  "repository": "https://github.com/akoita/agent-toolkit"
+}

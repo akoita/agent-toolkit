@@ -21,6 +21,9 @@ CODEX_UTILITIES_SKILLS = ROOT / "plugins" / "codex" / "codex-utilities" / "skill
 PORTABLE_BASELINE_SKILLS = ROOT / "plugins" / "portable" / "baseline" / "skills"
 CLAUDE_BASELINE_SKILLS = ROOT / "plugins" / "claude" / "baseline" / "skills"
 CODEX_BASELINE_SKILLS = ROOT / "plugins" / "codex" / "codex-baseline" / "skills"
+PORTABLE_PRODUCT_SKILLS = ROOT / "plugins" / "portable" / "product" / "skills"
+CLAUDE_PRODUCT_SKILLS = ROOT / "plugins" / "claude" / "product" / "skills"
+CODEX_PRODUCT_SKILLS = ROOT / "plugins" / "codex" / "codex-product" / "skills"
 # Authored once in the portable plugin, shipped by both native packages too.
 # Kept in step with `.github/scripts/sync_skills.py`.
 SECURITY_SKILLS = (
@@ -34,11 +37,13 @@ SECURITY_SKILLS = (
 )
 UTILITIES_SKILLS = ("document-software", "plan-milestone")
 BASELINE_SKILLS = ("project-baseline",)
+PRODUCT_SKILLS = ("product-file",)
 CANONICAL_SKILLS = {
     "maestro": ROOT / "plugins" / "claude" / "maestro" / "skills" / "maestro",
     "codex-maestro": PORTABLE_CODEX_MAESTRO_SKILLS / "codex-maestro",
     **{name: PORTABLE_UTILITIES_SKILLS / name for name in UTILITIES_SKILLS},
     **{name: PORTABLE_BASELINE_SKILLS / name for name in BASELINE_SKILLS},
+    **{name: PORTABLE_PRODUCT_SKILLS / name for name in PRODUCT_SKILLS},
     "setup-agent-toolkit": ROOT / "tools" / "setup-agent-toolkit",
     **{name: PORTABLE_SECURITY_SKILLS / name for name in SECURITY_SKILLS},
 }
@@ -65,6 +70,8 @@ def mirrors_for(name: str) -> list[Path]:
         mirrors.extend([CLAUDE_UTILITIES_SKILLS / name, CODEX_UTILITIES_SKILLS / name])
     if name in BASELINE_SKILLS:
         mirrors.extend([CLAUDE_BASELINE_SKILLS / name, CODEX_BASELINE_SKILLS / name])
+    if name in PRODUCT_SKILLS:
+        mirrors.extend([CLAUDE_PRODUCT_SKILLS / name, CODEX_PRODUCT_SKILLS / name])
     return mirrors
 
 
@@ -112,6 +119,15 @@ class SkillsCliCatalogTests(unittest.TestCase):
                 }
 
                 self.assertEqual(skill_directories, set(BASELINE_SKILLS))
+
+    def test_native_product_packages_contain_only_the_mirrored_skills(self) -> None:
+        for package_root in (CLAUDE_PRODUCT_SKILLS, CODEX_PRODUCT_SKILLS):
+            with self.subTest(package=package_root.parent.name):
+                skill_directories = {
+                    path.name for path in package_root.iterdir() if path.is_dir()
+                }
+
+                self.assertEqual(skill_directories, set(PRODUCT_SKILLS))
 
     def test_mirrors_match_canonical_sources_byte_for_byte(self) -> None:
         for skill_name, canonical_root in CANONICAL_SKILLS.items():

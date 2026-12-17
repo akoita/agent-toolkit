@@ -10,26 +10,32 @@
     {
       "name": "maestro",
       "source": "./plugins/claude/maestro",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "Experimental Claude Code workflow for orchestrating non-trivial development work."
     },
     {
       "name": "security",
       "source": "./plugins/claude/security",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "Project-agnostic security skills for audits, diff review, the free deterministic toolchain, supply chain, threat modeling, smart contracts, and AI systems."
     },
     {
       "name": "utilities",
       "source": "./plugins/claude/utilities",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "General-purpose project utilities for milestone planning and software documentation."
     },
     {
       "name": "baseline",
       "source": "./plugins/claude/baseline",
-      "version": "0.7.20",
+      "version": "0.7.21",
       "description": "Audit a repository against shared practices and adopt the ones that apply."
+    },
+    {
+      "name": "product",
+      "source": "./plugins/claude/product",
+      "version": "0.7.21",
+      "description": "Prepare product decision records for a person to decide, starting with product direction."
     }
   ]
 }

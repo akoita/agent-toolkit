@@ -33,6 +33,9 @@ CODEX_UTILITIES_SKILLS = ROOT / "plugins" / "codex" / "codex-utilities" / "skill
 PORTABLE_BASELINE_SKILLS = ROOT / "plugins" / "portable" / "baseline" / "skills"
 CLAUDE_BASELINE_SKILLS = ROOT / "plugins" / "claude" / "baseline" / "skills"
 CODEX_BASELINE_SKILLS = ROOT / "plugins" / "codex" / "codex-baseline" / "skills"
+PORTABLE_PRODUCT_SKILLS = ROOT / "plugins" / "portable" / "product" / "skills"
+CLAUDE_PRODUCT_SKILLS = ROOT / "plugins" / "claude" / "product" / "skills"
+CODEX_PRODUCT_SKILLS = ROOT / "plugins" / "codex" / "codex-product" / "skills"
 # Authored once in the portable package, shipped by both native packages too.
 SECURITY_SKILLS = (
     "security-audit",
@@ -45,11 +48,13 @@ SECURITY_SKILLS = (
 )
 UTILITIES_SKILLS = ("document-software", "plan-milestone")
 BASELINE_SKILLS = ("project-baseline",)
+PRODUCT_SKILLS = ("product-file",)
 CANONICAL_SKILLS = {
     "maestro": ROOT / "plugins" / "claude" / "maestro" / "skills" / "maestro",
     "codex-maestro": PORTABLE_CODEX_MAESTRO_SKILLS / "codex-maestro",
     **{name: PORTABLE_UTILITIES_SKILLS / name for name in UTILITIES_SKILLS},
     **{name: PORTABLE_BASELINE_SKILLS / name for name in BASELINE_SKILLS},
+    **{name: PORTABLE_PRODUCT_SKILLS / name for name in PRODUCT_SKILLS},
     "setup-agent-toolkit": ROOT / "tools" / "setup-agent-toolkit",
     **{name: PORTABLE_SECURITY_SKILLS / name for name in SECURITY_SKILLS},
 }
@@ -70,6 +75,8 @@ def mirrors_for(name: str) -> list[Path]:
         mirrors.extend([CLAUDE_UTILITIES_SKILLS / name, CODEX_UTILITIES_SKILLS / name])
     if name in BASELINE_SKILLS:
         mirrors.extend([CLAUDE_BASELINE_SKILLS / name, CODEX_BASELINE_SKILLS / name])
+    if name in PRODUCT_SKILLS:
+        mirrors.extend([CLAUDE_PRODUCT_SKILLS / name, CODEX_PRODUCT_SKILLS / name])
     return mirrors
 
 
