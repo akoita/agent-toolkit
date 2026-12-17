@@ -17,6 +17,7 @@ from plugin_versions import (  # noqa: E402
 
 PACKAGES = {
     "plugins/claude/baseline": "plugins/claude/baseline/.claude-plugin/plugin.json",
+    "plugins/claude/product": "plugins/claude/product/.claude-plugin/plugin.json",
     "plugins/claude/maestro": "plugins/claude/maestro/.claude-plugin/plugin.json",
     "plugins/claude/security": "plugins/claude/security/.claude-plugin/plugin.json",
     "plugins/claude/utilities": (
@@ -24,6 +25,9 @@ PACKAGES = {
     ),
     "plugins/codex/codex-baseline": (
         "plugins/codex/codex-baseline/.codex-plugin/plugin.json"
+    ),
+    "plugins/codex/codex-product": (
+        "plugins/codex/codex-product/.codex-plugin/plugin.json"
     ),
     "plugins/codex/codex-maestro": (
         "plugins/codex/codex-maestro/.codex-plugin/plugin.json"
@@ -35,6 +39,7 @@ PACKAGES = {
         "plugins/codex/codex-utilities/.codex-plugin/plugin.json"
     ),
     "plugins/portable/baseline": "plugins/portable/baseline/plugin.json",
+    "plugins/portable/product": "plugins/portable/product/plugin.json",
     "plugins/portable/codex-maestro": "plugins/portable/codex-maestro/plugin.json",
     "plugins/portable/security": "plugins/portable/security/plugin.json",
     "plugins/portable/utilities": "plugins/portable/utilities/plugin.json",

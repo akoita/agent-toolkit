@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product File"
+  short_description: "Prepare product decision records for a person to decide"
+  default_prompt: "Use $product-file to draft a Direction record for this project, argue the opposite case, and list what the owner must decide."

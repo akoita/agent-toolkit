@@ -49,6 +49,7 @@ npx skills add akoita/agent-toolkit --skill security-review -a universal
 | `document-software` | Supported | Recorded run used the skill's own scripts in the sandbox. |
 | `plan-milestone` | Supported | Reading the tracker needs sandbox network. Not live-tested. |
 | `project-baseline` | Supported | Install the skills it delegates to, such as `document-software`. |
+| `product-file` | Supported | Not live-tested. |
 | `maestro` | Not supported | Needs Claude Code named subagents and agent teams. |
 | `codex-maestro` | Not supported | Needs Codex custom agents. |
 | `setup-agent-toolkit` | Not supported | Installs and configures Claude Code and Codex only. |
@@ -107,6 +108,16 @@ Maestro, Security, and setup capabilities.
 previewed apply step for the mechanical ones. Each practice's content stays
 in the skill that owns it, mostly `document-software`.
 
+### Product
+
+| Plugin | Platform | Install as | What it does |
+| --- | --- | --- | --- |
+| [product](plugins/claude/product/) | Claude Code | `product@agent-toolkit` | Prepares the decision records that surround implementation, starting with product direction, for a person to decide. |
+| [codex-product](plugins/codex/codex-product/) | Codex | `codex-product@agent-toolkit` | Prepares the decision records that surround implementation, starting with product direction, for a person to decide. |
+
+`product-file` drafts a record, argues the opposite case and checks records
+for due reviews. A named person takes each decision. Experimental.
+
 ### Standalone
 
 | Skill | Platform | What it does |
@@ -144,6 +155,7 @@ claude plugin install maestro@agent-toolkit
 claude plugin install security@agent-toolkit
 claude plugin install utilities@agent-toolkit
 claude plugin install baseline@agent-toolkit
+claude plugin install product@agent-toolkit
 ```
 
 The utilities plugin on Codex:
@@ -166,6 +178,7 @@ npx skills add akoita/agent-toolkit --skill security-audit -g -a claude-code
 npx skills add akoita/agent-toolkit --skill document-software -g -a codex
 npx skills add akoita/agent-toolkit --skill plan-milestone -g -a codex
 npx skills add akoita/agent-toolkit --skill project-baseline -g -a claude-code
+npx skills add akoita/agent-toolkit --skill product-file -g -a claude-code
 npx skills add akoita/agent-toolkit --skill setup-agent-toolkit -g -a codex
 ```
 

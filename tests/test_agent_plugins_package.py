@@ -20,6 +20,7 @@ PACKAGE_ROOTS = {
     "security": ROOT / "plugins" / "portable" / "security",
     "utilities": ROOT / "plugins" / "portable" / "utilities",
     "baseline": ROOT / "plugins" / "portable" / "baseline",
+    "product": ROOT / "plugins" / "portable" / "product",
 }
 MANIFEST_PATHS = {
     name: package / "plugin.json" for name, package in PACKAGE_ROOTS.items()
@@ -41,6 +42,7 @@ EXPECTED_SKILLS = {
     },
     "utilities": {"document-software", "plan-milestone"},
     "baseline": {"project-baseline"},
+    "product": {"product-file"},
 }
 
 SPEC = importlib.util.spec_from_file_location("sync_plugin_adapters", SYNC_SCRIPT)
@@ -359,12 +361,14 @@ class GeneratedAdapterTests(unittest.TestCase):
                     "security",
                     "utilities",
                     "baseline",
+                    "product",
                 ),
                 sync_plugin_adapters.CODEX_MARKETPLACE: (
                     "codex-maestro",
                     "codex-security",
                     "codex-utilities",
                     "codex-baseline",
+                    "codex-product",
                 ),
             }
             for path, names in generated_names.items():
