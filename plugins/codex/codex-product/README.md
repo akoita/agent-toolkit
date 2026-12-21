@@ -12,13 +12,18 @@ The bundle ships `product-file`, which:
 - drafts a one-page **Direction record**: who the product is for, the
   problem, measurable goals, non-goals, constraints, horizon and stop
   conditions;
+- drafts or replays a **Retire record** when a product, service,
+  deployment or feature stops: end state, credentials at their issuer,
+  data, public claims and the way back, with each check marked met,
+  missed or not enough evidence;
 - argues the opposite case before the owner decides, and never marks a
   record as decided itself;
 - checks records for missing fields, missing sections and reviews that are
   due.
 
 Records are plain Markdown. They borrow vocabulary from recognised standards
-(the Direction record is aligned with TOGAF ADM Phase A) in a just-enough
+(the Direction record is aligned with TOGAF ADM Phase A, the Retire record
+with the ISO/IEC/IEEE 12207 disposal process and ITIL service retirement) in a just-enough
 form. They are not a certification and not legal advice.
 
 ## Install

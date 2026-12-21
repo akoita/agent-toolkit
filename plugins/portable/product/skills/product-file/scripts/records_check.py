@@ -31,7 +31,27 @@ SECTIONS = {
         "Opposite case",
         "Evidence",
     ),
+    "retire": (
+        "What retires",
+        "Reason",
+        "People who rely on it",
+        "End state",
+        "Checklist",
+        "Owner confirmations",
+        "Way back",
+        "Evidence",
+    ),
 }
+# Table columns whose cells must hold one of a fixed set of verdicts,
+# as (record type, section, column).
+VERDICT_COLUMNS = (("retire", "Checklist", "Verdict"),)
+VERDICTS = (
+    "met",
+    "missed",
+    "not applicable",
+    "not enough evidence",
+    "owner to confirm",
+)
 HEADER_LINE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 HEADING = re.compile(r"^##\s+(.+?)\s*$")
 PLACEHOLDER = re.compile(r"<[^<>\n]+>")
@@ -80,6 +100,25 @@ def split_sections(body: str) -> dict[str, str]:
         elif current is not None:
             sections[current] += line + "\n"
     return sections
+
+
+def table_column(text: str, column: str) -> list[str] | None:
+    """Return the cells of one column of the first table that has it."""
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in text.split("\n")
+        if line.strip().startswith("|")
+    ]
+    for index, row in enumerate(rows):
+        if column in row:
+            position = row.index(column)
+            cells = []
+            for data in rows[index + 1 :]:
+                if all(re.fullmatch(r":?-+:?", cell) for cell in data if cell):
+                    continue
+                cells.append(data[position] if position < len(data) else "")
+            return cells
+    return None
 
 
 def parse_date(value: str) -> dt.date | None:
@@ -137,6 +176,22 @@ def check_record(record: Record, today: dt.date) -> None:
                 problems.append(f"section `{name}` is missing")
             elif not record.sections[name].strip():
                 problems.append(f"section `{name}` is empty")
+
+    if status in ("draft", "decided"):
+        for record_kind, section, column in VERDICT_COLUMNS:
+            if kind != record_kind or section not in record.sections:
+                continue
+            cells = table_column(record.sections[section], column)
+            if cells is None:
+                problems.append(f"section `{section}` has no `{column}` column")
+                continue
+            for cell in cells:
+                verdict = cell.strip("*_ ").lower()
+                if verdict not in VERDICTS:
+                    problems.append(
+                        f"section `{section}`: `{cell}` is not a verdict "
+                        f"(use: {', '.join(VERDICTS)})"
+                    )
 
     if status == "decided":
         leftovers = [
