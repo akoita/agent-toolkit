@@ -302,6 +302,50 @@ class RecordsCheckTests(unittest.TestCase):
             decided,
         )
 
+    def architecture(self) -> str:
+        return (SKILL_ROOT / "assets" / "architecture.md").read_text(encoding="utf-8")
+
+    def test_architecture_template_sections_match_the_checker_and_the_guide(
+        self,
+    ) -> None:
+        guide = (SKILL_ROOT / "references" / "architecture-note.md").read_text(
+            encoding="utf-8"
+        )
+        _, body = self.module.split_header(self.architecture())
+
+        self.assertEqual(
+            tuple(self.module.split_sections(body)),
+            self.module.SECTIONS["architecture"],
+        )
+        for name in self.module.SECTIONS["architecture"]:
+            self.assertIn(f"| {name} |", guide)
+        allowed = self.module.VERDICT_COLUMNS[("architecture", "Horizons", "Fits")]
+        for verdict in allowed:
+            self.assertIn(f"| {verdict.capitalize()} |", guide)
+
+    def test_architecture_template_draft_passes_the_check(self) -> None:
+        self.assertEqual(self.problems(self.architecture()), [])
+
+    def test_architecture_needs_known_fits_and_a_runway_date(self) -> None:
+        text = (
+            self.architecture()
+            .replace("| Now | <what the next weeks must achieve, with its budget> | "
+                     "<components that serve it, from the deploy docs> | "
+                     "Not enough evidence |",
+                     "| Now | Invites | Cloud Run | Probably fine |")
+            .replace("| <YYYY-MM-DD> |", "| mid-January |")
+        )
+
+        self.assertEqual(
+            self.problems(text),
+            [
+                "section `Horizons`: `Probably fine` is not a verdict "
+                "(use: fits, gap, not enough evidence)",
+                "section `Runway`: `Lasts until` is not a YYYY-MM-DD date: "
+                "mid-January",
+            ],
+        )
+
     def release(self) -> str:
         return (SKILL_ROOT / "assets" / "release.md").read_text(encoding="utf-8")
 

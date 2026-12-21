@@ -10,7 +10,8 @@ description: >-
   stop, to plan a release's success signals and later decide whether to
   keep, adjust or roll it back, to triage which legal, regulatory and security duties apply and
   who decides each one, to plan or replay the retirement of a product, service, deployment
-  or feature, or to check decision records for missing fields and due
+  or feature, to check whether the architecture fits the direction now, in
+  six months and in eighteen months, or to check decision records for missing fields and due
   reviews.
   Drafts, argues the opposite case and gathers evidence; a named person
   decides.
@@ -145,6 +146,24 @@ account, an expired contract) to replay what was missed.
    calls the thing live, and cite the change as evidence.
 5. **Hand over** the missed rows and the owner questions, most important
    first. The owner decides the end state and the date.
+
+## Prepare an architecture note
+
+Use this after a Direction record is decided or reviewed, before a change of
+exposure, and when a money source starts or ends.
+
+1. **Read the Direction record,** then the deploy docs, the cost sources and
+   the open issues and roadmap for each horizon.
+2. **Draft** from [the template](assets/architecture.md), following
+   [the architecture note guide](references/architecture-note.md).
+3. **Compute the runway:** each money source divided by its spend rate gives
+   the date it runs out. Compare it with the first goal or stop condition
+   that needs it.
+4. **Check each horizon against what exists:** the issues, the roadmap and
+   the record's own goal text, not a description. What you could not check
+   is **Not enough evidence**, never a fit.
+5. **Hand over each gap as one owner decision** with options. Correct the
+   Direction record when the note finds an error in it.
 
 ## Check the records
 
