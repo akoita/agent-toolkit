@@ -50,6 +50,14 @@ SECTIONS = {
         "Not applicable",
         "Evidence",
     ),
+    "architecture": (
+        "Direction it serves",
+        "Horizons",
+        "Runway",
+        "Gaps",
+        "Owner decisions",
+        "Evidence",
+    ),
     "release": (
         "Goal",
         "Evidence needed",
@@ -80,6 +88,11 @@ VERDICT_COLUMNS = {
         "not enough evidence",
         "pending",
     ),
+    ("architecture", "Horizons", "Fits"): (
+        "fits",
+        "gap",
+        "not enough evidence",
+    ),
     ("obligations", "Obligations", "Applies"): (
         "applies",
         "probably",
@@ -88,7 +101,10 @@ VERDICT_COLUMNS = {
     ),
 }
 # Table columns whose cells must hold a YYYY-MM-DD date once filled in.
-DATE_COLUMNS = (("obligations", "Obligations", "Checked on"),)
+DATE_COLUMNS = (
+    ("obligations", "Obligations", "Checked on"),
+    ("architecture", "Runway", "Lasts until"),
+)
 HEADER_LINE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 HEADING = re.compile(r"^##\s+(.+?)\s*$")
 PLACEHOLDER = re.compile(r"<[^<>\n]+>")

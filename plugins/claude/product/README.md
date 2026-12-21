@@ -22,6 +22,9 @@ The bundle ships `product-file`, which:
   deployment or feature stops: end state, credentials at their issuer,
   data, public claims and the way back, with each check marked met,
   missed or not enough evidence;
+- writes a **three-horizon architecture note**: whether what is built fits
+  the direction now, in about six months and in about eighteen months, with
+  the runway of each money source and each gap as an owner decision;
 - argues the opposite case before the owner decides, and never marks a
   record as decided itself;
 - checks records for missing fields, missing sections and reviews that are
@@ -31,7 +34,8 @@ Records are plain Markdown. They borrow vocabulary from recognised standards
 (the Direction record is aligned with TOGAF ADM Phase A, the Retire record
 with the ISO/IEC/IEEE 12207 disposal process and ITIL service retirement,
 the Obligations record with ISO/IEC 27001:2022 control 5.31, the Release
-record with the ISO/IEC/IEEE 12207 validation and transition processes) in a just-enough
+record with the ISO/IEC/IEEE 12207 validation and transition processes, the
+architecture note with TOGAF transition architectures) in a just-enough
 form. They are not a certification and not legal advice.
 
 ## Install
