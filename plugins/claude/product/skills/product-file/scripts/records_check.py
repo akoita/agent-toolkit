@@ -41,17 +41,34 @@ SECTIONS = {
         "Way back",
         "Evidence",
     ),
+    "obligations": (
+        "Scope",
+        "Already handled",
+        "Obligations",
+        "Questions for specialists",
+        "Not applicable",
+        "Evidence",
+    ),
 }
 # Table columns whose cells must hold one of a fixed set of verdicts,
-# as (record type, section, column).
-VERDICT_COLUMNS = (("retire", "Checklist", "Verdict"),)
-VERDICTS = (
-    "met",
-    "missed",
-    "not applicable",
-    "not enough evidence",
-    "owner to confirm",
-)
+# as (record type, section, column) -> allowed verdicts.
+VERDICT_COLUMNS = {
+    ("retire", "Checklist", "Verdict"): (
+        "met",
+        "missed",
+        "not applicable",
+        "not enough evidence",
+        "owner to confirm",
+    ),
+    ("obligations", "Obligations", "Applies"): (
+        "applies",
+        "probably",
+        "unclear",
+        "not applicable",
+    ),
+}
+# Table columns whose cells must hold a YYYY-MM-DD date once filled in.
+DATE_COLUMNS = (("obligations", "Obligations", "Checked on"),)
 HEADER_LINE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 HEADING = re.compile(r"^##\s+(.+?)\s*$")
 PLACEHOLDER = re.compile(r"<[^<>\n]+>")
@@ -178,7 +195,7 @@ def check_record(record: Record, today: dt.date) -> None:
                 problems.append(f"section `{name}` is empty")
 
     if status in ("draft", "decided"):
-        for record_kind, section, column in VERDICT_COLUMNS:
+        for (record_kind, section, column), allowed in VERDICT_COLUMNS.items():
             if kind != record_kind or section not in record.sections:
                 continue
             cells = table_column(record.sections[section], column)
@@ -186,11 +203,25 @@ def check_record(record: Record, today: dt.date) -> None:
                 problems.append(f"section `{section}` has no `{column}` column")
                 continue
             for cell in cells:
-                verdict = cell.strip("*_ ").lower()
-                if verdict not in VERDICTS:
+                if cell.strip("*_ ").lower() not in allowed:
                     problems.append(
                         f"section `{section}`: `{cell}` is not a verdict "
-                        f"(use: {', '.join(VERDICTS)})"
+                        f"(use: {', '.join(allowed)})"
+                    )
+        for record_kind, section, column in DATE_COLUMNS:
+            if kind != record_kind or section not in record.sections:
+                continue
+            cells = table_column(record.sections[section], column)
+            if cells is None:
+                problems.append(f"section `{section}` has no `{column}` column")
+                continue
+            for cell in cells:
+                if PLACEHOLDER.fullmatch(cell) and status == "draft":
+                    continue
+                if parse_date(cell) is None:
+                    problems.append(
+                        f"section `{section}`: `{column}` is not a "
+                        f"YYYY-MM-DD date: {cell or '(empty)'}"
                     )
 
     if status == "decided":

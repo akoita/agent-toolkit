@@ -218,7 +218,7 @@ class RecordsCheckTests(unittest.TestCase):
         )
         for name in self.module.SECTIONS["retire"]:
             self.assertIn(f"| {name} |", guide)
-        for verdict in self.module.VERDICTS:
+        for verdict in self.module.VERDICT_COLUMNS[("retire", "Checklist", "Verdict")]:
             self.assertIn(f"| {verdict.capitalize()} |", guide)
 
     def test_retire_checklist_rejects_unknown_verdicts(self) -> None:
@@ -247,6 +247,59 @@ class RecordsCheckTests(unittest.TestCase):
 
         self.assertIn(
             "section `Checklist` has no `Verdict` column", self.problems(text)
+        )
+
+    def obligations(self) -> str:
+        return (SKILL_ROOT / "assets" / "obligations.md").read_text(encoding="utf-8")
+
+    def test_shipped_obligations_template_is_a_valid_draft(self) -> None:
+        self.assertEqual(self.problems(self.obligations()), [])
+
+    def test_obligations_template_sections_match_the_checker_and_the_guide(
+        self,
+    ) -> None:
+        guide = (SKILL_ROOT / "references" / "obligations-triage.md").read_text(
+            encoding="utf-8"
+        )
+        _, body = self.module.split_header(self.obligations())
+
+        self.assertEqual(
+            tuple(self.module.split_sections(body)),
+            self.module.SECTIONS["obligations"],
+        )
+        for name in self.module.SECTIONS["obligations"]:
+            self.assertIn(f"| {name} |", guide)
+        allowed = self.module.VERDICT_COLUMNS[("obligations", "Obligations", "Applies")]
+        for verdict in allowed:
+            self.assertIn(f"| {verdict.capitalize()} |", guide)
+
+    def test_obligations_rows_need_a_checked_date_and_a_known_verdict(self) -> None:
+        text = self.obligations().replace(
+            "| <YYYY-MM-DD> | Unclear |", "| Dec 2026 | Compliant |"
+        )
+
+        self.assertEqual(
+            self.problems(text),
+            [
+                "section `Obligations`: `Compliant` is not a verdict "
+                "(use: applies, probably, unclear, not applicable)",
+                "section `Obligations`: `Checked on` is not a YYYY-MM-DD date: "
+                "Dec 2026",
+            ],
+        )
+
+    def test_obligations_date_placeholder_is_allowed_only_in_a_draft(self) -> None:
+        decided = self.problems(
+            self.obligations()
+            .replace("status: draft", "status: decided")
+            .replace("decided_on:", "decided_on: 2030-01-02")
+            .replace("review_by:", "review_by: 2030-06-30")
+        )
+
+        self.assertIn(
+            "section `Obligations`: `Checked on` is not a YYYY-MM-DD date: "
+            "<YYYY-MM-DD>",
+            decided,
         )
 
     def test_files_without_a_record_header_are_ignored(self) -> None:
