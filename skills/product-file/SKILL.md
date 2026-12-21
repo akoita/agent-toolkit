@@ -7,7 +7,8 @@ description: >-
   horizon and stop conditions. Use when asked to clarify or challenge product
   direction, vision or strategy, to write down why a product or feature
   exists, to review whether a project should continue, change course or
-  stop, to triage which legal, regulatory and security duties apply and
+  stop, to plan a release's success signals and later decide whether to
+  keep, adjust or roll it back, to triage which legal, regulatory and security duties apply and
   who decides each one, to plan or replay the retirement of a product, service, deployment
   or feature, or to check decision records for missing fields and due
   reviews.
@@ -85,6 +86,25 @@ Run a review when `review_by` is reached or a stop condition is met.
    reason in one line. State what you would need to see to propose otherwise.
 4. The owner decides. Continue: set a new `review_by`. Change course: write a
    new record and mark the old one `superseded`. Stop: mark it `retired`.
+
+## Prepare a Release record
+
+Use this before every release that changes what users get, then at each
+planned check after it.
+
+1. **Before the tag,** draft from [the template](assets/release.md),
+   following [the Release guide](references/release-record.md): the goal for
+   users, the signals with expected values, when to check, and the triggers
+   for roll back, adjust and keep. Read signals from the **exact published
+   artifact** (the package, image or deployment users get), not the checkout.
+2. **Freeze it:** run `python3 scripts/records_check.py --digest <file>`,
+   put the value in `frozen_sha256`, and set `released_on`. Never edit the
+   frozen sections afterwards; note late ideas under `Evidence`.
+3. **At each check,** fill `Results`: confirm the deployed version, write the
+   actual value, the verdict and the minutes it took. Missing evidence is
+   **Not enough evidence**, never a pass.
+4. **Propose** keep, adjust or roll back by naming the trigger that fired.
+   The owner decides; record their words in `Decision`.
 
 ## Prepare an Obligations record
 

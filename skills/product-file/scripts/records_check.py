@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import re
 import sys
 from dataclasses import dataclass, field
@@ -17,7 +18,7 @@ from pathlib import Path
 
 REQUIRED_FIELDS = ("record", "title", "owner", "audience", "limits", "status")
 STATUSES = ("draft", "decided", "superseded", "retired")
-DATE_FIELDS = ("decided_on", "review_by")
+DATE_FIELDS = ("decided_on", "review_by", "released_on")
 # Sections a record of each type must contain, as level-two headings.
 SECTIONS = {
     "direction": (
@@ -49,6 +50,19 @@ SECTIONS = {
         "Not applicable",
         "Evidence",
     ),
+    "release": (
+        "Goal",
+        "Evidence needed",
+        "When to check",
+        "Triggers",
+        "Results",
+        "Decision",
+        "Evidence",
+    ),
+}
+# Sections frozen at release: their digest goes in `frozen_sha256`.
+FROZEN_SECTIONS = {
+    "release": ("Goal", "Evidence needed", "When to check", "Triggers"),
 }
 # Table columns whose cells must hold one of a fixed set of verdicts,
 # as (record type, section, column) -> allowed verdicts.
@@ -59,6 +73,12 @@ VERDICT_COLUMNS = {
         "not applicable",
         "not enough evidence",
         "owner to confirm",
+    ),
+    ("release", "Results", "Verdict"): (
+        "meets",
+        "misses",
+        "not enough evidence",
+        "pending",
     ),
     ("obligations", "Obligations", "Applies"): (
         "applies",
@@ -138,6 +158,17 @@ def table_column(text: str, column: str) -> list[str] | None:
     return None
 
 
+def frozen_digest(kind: str, sections: dict[str, str]) -> str | None:
+    """Return the SHA-256 of a record's frozen sections, or None if it has none."""
+    names = FROZEN_SECTIONS.get(kind)
+    if not names:
+        return None
+    text = "".join(
+        f"## {name}\n{sections.get(name, '').strip()}\n" for name in names
+    )
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def parse_date(value: str) -> dt.date | None:
     """Parse a YYYY-MM-DD date, or return None."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
@@ -178,7 +209,7 @@ def check_record(record: Record, today: dt.date) -> None:
             dates[name] = parsed
 
     if status == "decided":
-        for name in DATE_FIELDS:
+        for name in ("decided_on", "review_by"):
             if not fields.get(name):
                 problems.append(f"decided record has no `{name}`")
         decided, review = dates.get("decided_on"), dates.get("review_by")
@@ -223,6 +254,20 @@ def check_record(record: Record, today: dt.date) -> None:
                         f"section `{section}`: `{column}` is not a "
                         f"YYYY-MM-DD date: {cell or '(empty)'}"
                     )
+
+    if kind in FROZEN_SECTIONS:
+        frozen = fields.get("frozen_sha256", "")
+        if frozen:
+            if not fields.get("released_on"):
+                problems.append("`frozen_sha256` is set but `released_on` is not")
+            if frozen != frozen_digest(kind, record.sections):
+                names = ", ".join(FROZEN_SECTIONS[kind])
+                problems.append(
+                    f"frozen sections changed after release ({names}); "
+                    "the plan no longer matches `frozen_sha256`"
+                )
+        elif status == "decided":
+            problems.append("decided release record was never frozen (no `frozen_sha256`)")
 
     if status == "decided":
         leftovers = [
@@ -271,9 +316,35 @@ def render(records: list[Record], folder: Path) -> str:
     return "\n".join(lines)
 
 
+def print_digest(path: Path) -> int:
+    """Print the digest to paste into `frozen_sha256`, or explain why not."""
+    if not path.is_file():
+        print(f"Not a file: {path}", file=sys.stderr)
+        return 2
+    parsed = split_header(path.read_text(encoding="utf-8"))
+    if parsed is None:
+        print(f"No record header in {path}", file=sys.stderr)
+        return 2
+    fields, body = parsed
+    digest = frozen_digest(fields.get("record", ""), split_sections(body))
+    if digest is None:
+        print(f"Record type `{fields.get('record', '')}` has no frozen sections.", file=sys.stderr)
+        return 2
+    print(digest)
+    return 0
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    parser.add_argument("folder", type=Path, help="folder that holds the records")
+    parser.add_argument(
+        "folder", type=Path, nargs="?", help="folder that holds the records"
+    )
+    parser.add_argument(
+        "--digest",
+        type=Path,
+        metavar="FILE",
+        help="print the frozen-section digest of one record and exit",
+    )
     parser.add_argument(
         "--check",
         action="store_true",
@@ -290,6 +361,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.digest is not None:
+        return print_digest(args.digest)
+    if args.folder is None:
+        print("Give a folder, or --digest FILE.", file=sys.stderr)
+        return 2
     folder: Path = args.folder
     if not folder.is_dir():
         print(f"Not a folder: {folder}", file=sys.stderr)

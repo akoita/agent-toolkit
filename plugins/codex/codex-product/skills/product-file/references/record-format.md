@@ -21,7 +21,7 @@ aligned_with: TOGAF ADM Phase A (Architecture Vision)
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `record` | Always | The record type. Supported: `direction`, `retire`, `obligations`. |
+| `record` | Always | The record type. Supported: `direction`, `release`, `obligations`, `retire`. |
 | `title` | Always | A short name for the decision. |
 | `owner` | Always | The person who decides and answers for the decision. One name. |
 | `audience` | Always | Who relies on this decision. |
@@ -29,6 +29,8 @@ aligned_with: TOGAF ADM Phase A (Architecture Vision)
 | `status` | Always | One of the statuses below. |
 | `decided_on` | When decided | The date the owner decided, as `YYYY-MM-DD`. |
 | `review_by` | When decided | The date by which the owner reviews the decision, as `YYYY-MM-DD`. |
+| `released_on` | Release records, when frozen | The release date, as `YYYY-MM-DD`. |
+| `frozen_sha256` | Release records, at release | The digest of the sections frozen at release, from `records_check.py --digest`. |
 | `aligned_with` | Optional | The standard and clause the record takes its vocabulary from. |
 
 ## Statuses
@@ -62,6 +64,8 @@ stateDiagram-v2
 | `review_by` is before `decided_on` | `decided` records |
 | The review is due (`review_by` is today or earlier) | `decided` records |
 | A required section is missing or empty | `draft` and `decided` records |
-| A table verdict is not one of the allowed verdicts | `draft` and `decided` Retire and Obligations records |
+| A table verdict is not one of the allowed verdicts | `draft` and `decided` Release, Retire and Obligations records |
+| A frozen section changed after release, or `frozen_sha256` is set without `released_on` | Release records with `frozen_sha256` |
+| A decided record was never frozen | `decided` Release records |
 | A `Checked on` cell is not a `YYYY-MM-DD` date | `draft` and `decided` Obligations records (a template placeholder is allowed in a draft) |
 | A template placeholder (`<...>`) is still present | `decided` records |

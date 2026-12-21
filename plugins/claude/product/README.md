@@ -12,6 +12,9 @@ The bundle ships `product-file`, which:
 - drafts a one-page **Direction record**: who the product is for, the
   problem, measurable goals, non-goals, constraints, horizon and stop
   conditions;
+- plans a **Release record** before the tag (goal, signals from the
+  published artifact, check dates, triggers), freezes it with a digest, and
+  fills in the results to propose keep, adjust or roll back;
 - triages an **Obligations record**: which legal, regulatory and security
   duties apply now, each with a dated source, product evidence and one
   person who decides, and the questions to route to a lawyer or accountant;
@@ -27,7 +30,8 @@ The bundle ships `product-file`, which:
 Records are plain Markdown. They borrow vocabulary from recognised standards
 (the Direction record is aligned with TOGAF ADM Phase A, the Retire record
 with the ISO/IEC/IEEE 12207 disposal process and ITIL service retirement,
-the Obligations record with ISO/IEC 27001:2022 control 5.31) in a just-enough
+the Obligations record with ISO/IEC 27001:2022 control 5.31, the Release
+record with the ISO/IEC/IEEE 12207 validation and transition processes) in a just-enough
 form. They are not a certification and not legal advice.
 
 ## Install

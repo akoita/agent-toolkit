@@ -1,6 +1,6 @@
 {
   "name": "codex-product",
-  "version": "0.7.23",
+  "version": "0.7.24",
   "description": "Prepare product decision records (direction, goals, stop conditions) for Codex: draft, argue the opposite case, and leave the decision to a named person.",
   "author": {
     "name": "Aboubakar Koïta",

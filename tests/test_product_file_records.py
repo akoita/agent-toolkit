@@ -302,6 +302,94 @@ class RecordsCheckTests(unittest.TestCase):
             decided,
         )
 
+    def release(self) -> str:
+        return (SKILL_ROOT / "assets" / "release.md").read_text(encoding="utf-8")
+
+    def frozen_release(self) -> str:
+        text = self.release()
+        _, body = self.module.split_header(text)
+        digest = self.module.frozen_digest("release", self.module.split_sections(body))
+        return text.replace("released_on:", "released_on: 2030-01-10").replace(
+            "frozen_sha256:", f"frozen_sha256: {digest}"
+        )
+
+    def test_shipped_release_template_is_a_valid_draft(self) -> None:
+        self.assertEqual(self.problems(self.release()), [])
+
+    def test_release_template_sections_match_the_checker_and_the_guide(self) -> None:
+        guide = (SKILL_ROOT / "references" / "release-record.md").read_text(
+            encoding="utf-8"
+        )
+        _, body = self.module.split_header(self.release())
+
+        self.assertEqual(
+            tuple(self.module.split_sections(body)), self.module.SECTIONS["release"]
+        )
+        for name in self.module.SECTIONS["release"]:
+            self.assertIn(f"| {name} |", guide)
+        for verdict in self.module.VERDICT_COLUMNS[("release", "Results", "Verdict")]:
+            self.assertIn(f"| {verdict.capitalize()} |", guide)
+
+    def test_frozen_release_passes_until_a_frozen_section_changes(self) -> None:
+        frozen = self.frozen_release()
+        after_results = frozen.replace("| Pending |", "| Misses |")
+        edited_plan = frozen.replace("| <value> |\n\n## When", "| <other> |\n\n## When")
+
+        self.assertEqual(self.problems(frozen), [])
+        self.assertEqual(self.problems(after_results), [])
+        self.assertTrue(
+            any("frozen sections changed" in p for p in self.problems(edited_plan))
+        )
+
+    def test_decided_release_must_have_been_frozen(self) -> None:
+        text = (
+            self.release()
+            .replace("status: draft", "status: decided")
+            .replace("decided_on:", "decided_on: 2030-01-12")
+            .replace("review_by:", "review_by: 2030-02-12")
+        )
+
+        self.assertIn(
+            "decided release record was never frozen (no `frozen_sha256`)",
+            self.problems(text),
+        )
+
+    def test_frozen_digest_needs_a_release_date(self) -> None:
+        text = self.frozen_release().replace("released_on: 2030-01-10", "released_on:")
+
+        self.assertIn(
+            "`frozen_sha256` is set but `released_on` is not", self.problems(text)
+        )
+
+    def test_unknown_result_verdict_is_reported(self) -> None:
+        text = self.release().replace("| Pending |", "| Looks fine |")
+
+        self.assertTrue(
+            any("`Looks fine` is not a verdict" in p for p in self.problems(text))
+        )
+
+    def test_digest_option_prints_the_value_to_freeze(self) -> None:
+        path = self.folder / "release.md"
+        path.write_text(self.release(), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = self.module.main(["--digest", str(path)])
+
+        _, body = self.module.split_header(self.release())
+        expected = self.module.frozen_digest("release", self.module.split_sections(body))
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue().strip(), expected)
+
+    def test_digest_option_refuses_a_record_without_frozen_sections(self) -> None:
+        path = self.folder / "direction.md"
+        path.write_text(header() + SECTIONS, encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output):
+            code = self.module.main(["--digest", str(path)])
+
+        self.assertEqual(code, 2)
+        self.assertIn("has no frozen sections", output.getvalue())
+
     def test_files_without_a_record_header_are_ignored(self) -> None:
         (self.folder / "notes.md").write_text("# Notes\n", encoding="utf-8")
         (self.folder / "post.md").write_text("---\ntitle: x\n---\n", encoding="utf-8")
