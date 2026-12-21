@@ -7,7 +7,8 @@ description: >-
   horizon and stop conditions. Use when asked to clarify or challenge product
   direction, vision or strategy, to write down why a product or feature
   exists, to review whether a project should continue, change course or
-  stop, to plan or replay the retirement of a product, service, deployment
+  stop, to triage which legal, regulatory and security duties apply and
+  who decides each one, to plan or replay the retirement of a product, service, deployment
   or feature, or to check decision records for missing fields and due
   reviews.
   Drafts, argues the opposite case and gathers evidence; a named person
@@ -84,6 +85,26 @@ Run a review when `review_by` is reached or a stop condition is met.
    reason in one line. State what you would need to see to propose otherwise.
 4. The owner decides. Continue: set a new `review_by`. Change course: write a
    new record and mark the old one `superseded`. Stop: mark it `retired`.
+
+## Prepare an Obligations record
+
+Use this before a change of exposure (the first paid sale, a new country, a
+new kind of user, data or supplier) and at each Direction review.
+
+1. **Read the product,** not only its legal pages: what it stores, generates
+   and ships, who pays, and which suppliers' terms it accepts. Read the
+   existing legal documents and open legal issues; list them under
+   `Already handled`.
+2. **Draft** from [the template](assets/obligations.md), following
+   [the Obligations guide](references/obligations-triage.md).
+3. **Check every date against a source** and write the day you read it in
+   `Checked on`. Never fill a date from memory: grace periods end and laws
+   get amended.
+4. **Give every row product evidence and one person who decides.** Turn what
+   needs a specialist into one question in `Questions for specialists`.
+5. **Never write that the product is compliant.** Hand over the rows that
+   apply or are unclear, most urgent first. The owner decides what to do
+   and where to track it.
 
 ## Prepare a Retire record
 
