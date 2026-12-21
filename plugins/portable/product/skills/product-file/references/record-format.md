@@ -21,7 +21,7 @@ aligned_with: TOGAF ADM Phase A (Architecture Vision)
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `record` | Always | The record type. Supported: `direction`. |
+| `record` | Always | The record type. Supported: `direction`, `retire`. |
 | `title` | Always | A short name for the decision. |
 | `owner` | Always | The person who decides and answers for the decision. One name. |
 | `audience` | Always | Who relies on this decision. |
@@ -62,4 +62,5 @@ stateDiagram-v2
 | `review_by` is before `decided_on` | `decided` records |
 | The review is due (`review_by` is today or earlier) | `decided` records |
 | A required section is missing or empty | `draft` and `decided` records |
+| A checklist verdict is not one of the allowed verdicts | `draft` and `decided` Retire records |
 | A template placeholder (`<...>`) is still present | `decided` records |

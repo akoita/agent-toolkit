@@ -201,6 +201,54 @@ class RecordsCheckTests(unittest.TestCase):
         for name in self.module.SECTIONS["direction"]:
             self.assertIn(f"| {name} |", guide)
 
+    def test_shipped_retire_template_is_a_valid_draft(self) -> None:
+        template = (SKILL_ROOT / "assets" / "retire.md").read_text(encoding="utf-8")
+
+        self.assertEqual(self.problems(template), [])
+
+    def test_retire_template_sections_match_the_checker_and_the_guide(self) -> None:
+        template = (SKILL_ROOT / "assets" / "retire.md").read_text(encoding="utf-8")
+        guide = (SKILL_ROOT / "references" / "retire-plan.md").read_text(
+            encoding="utf-8"
+        )
+        _, body = self.module.split_header(template)
+
+        self.assertEqual(
+            tuple(self.module.split_sections(body)), self.module.SECTIONS["retire"]
+        )
+        for name in self.module.SECTIONS["retire"]:
+            self.assertIn(f"| {name} |", guide)
+        for verdict in self.module.VERDICTS:
+            self.assertIn(f"| {verdict.capitalize()} |", guide)
+
+    def test_retire_checklist_rejects_unknown_verdicts(self) -> None:
+        template = (SKILL_ROOT / "assets" / "retire.md").read_text(encoding="utf-8")
+        text = template.replace(
+            "| 1 | The decision is recorded with owner, reason and date "
+            "| Not enough evidence |",
+            "| 1 | The decision is recorded with owner, reason and date | Done |",
+        ).replace(
+            "| 2 | People who rely on it are told, with notice "
+            "| Not enough evidence |",
+            "| 2 | People who rely on it are told, with notice | **Missed** |",
+        )
+
+        self.assertEqual(
+            self.problems(text),
+            [
+                "section `Checklist`: `Done` is not a verdict (use: met, missed, "
+                "not applicable, not enough evidence, owner to confirm)"
+            ],
+        )
+
+    def test_retire_checklist_needs_a_verdict_column(self) -> None:
+        template = (SKILL_ROOT / "assets" / "retire.md").read_text(encoding="utf-8")
+        text = template.replace("| # | Check | Verdict |", "| # | Check | Status |")
+
+        self.assertIn(
+            "section `Checklist` has no `Verdict` column", self.problems(text)
+        )
+
     def test_files_without_a_record_header_are_ignored(self) -> None:
         (self.folder / "notes.md").write_text("# Notes\n", encoding="utf-8")
         (self.folder / "post.md").write_text("---\ntitle: x\n---\n", encoding="utf-8")

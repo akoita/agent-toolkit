@@ -7,7 +7,9 @@ description: >-
   horizon and stop conditions. Use when asked to clarify or challenge product
   direction, vision or strategy, to write down why a product or feature
   exists, to review whether a project should continue, change course or
-  stop, or to check decision records for missing fields and due reviews.
+  stop, to plan or replay the retirement of a product, service, deployment
+  or feature, or to check decision records for missing fields and due
+  reviews.
   Drafts, argues the opposite case and gathers evidence; a named person
   decides.
 ---
@@ -82,6 +84,26 @@ Run a review when `review_by` is reached or a stop condition is met.
    reason in one line. State what you would need to see to propose otherwise.
 4. The owner decides. Continue: set a new `review_by`. Change course: write a
    new record and mark the old one `superseded`. Stop: mark it `retired`.
+
+## Prepare a Retire record
+
+Use this before stopping a product, a hosted service, a deployment, a
+feature or a supported version, and after an unplanned stop (a suspended
+account, an expired contract) to replay what was missed.
+
+1. **Read first.** Find everything the retired thing touched: deploy
+   workflows, infrastructure code, secret names, environments, docs, feature
+   catalogs, status pages and benchmark claims. Note each source.
+2. **Draft** from [the template](assets/retire.md). Follow
+   [the Retire guide](references/retire-plan.md). Give every checklist row a
+   verdict and its evidence.
+3. **Separate what you checked from what only the owner can check.** A
+   console, a contract or an account you cannot read is **Owner to confirm**,
+   with a row in `Owner confirmations`. Never guess it as met.
+4. **Fix what you can and the owner allows,** such as a document that still
+   calls the thing live, and cite the change as evidence.
+5. **Hand over** the missed rows and the owner questions, most important
+   first. The owner decides the end state and the date.
 
 ## Check the records
 
