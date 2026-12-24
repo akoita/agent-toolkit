@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import hashlib
 import importlib.util
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -433,6 +435,162 @@ class RecordsCheckTests(unittest.TestCase):
 
         self.assertEqual(code, 2)
         self.assertIn("has no frozen sections", output.getvalue())
+
+    def spec(self) -> str:
+        return (SKILL_ROOT / "assets" / "spec.md").read_text(encoding="utf-8")
+
+    def frozen_spec(self, name: str, content: bytes) -> str:
+        """Return an approved spec with one check file."""
+        text = self.spec()
+        for old, new in (
+            ("<path from the repository root>", name),
+            ("<digest>", hashlib.sha256(content).hexdigest()),
+            ("status: draft", "status: decided"),
+            ("decided_on:", "decided_on: 2030-01-02"),
+            ("review_by:", "review_by: 2030-06-30"),
+        ):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        text = re.sub(r"<[^<>\n]+>", "filled in", text)
+        _, body = self.module.split_header(text)
+        digest = self.module.frozen_digest("spec", self.module.split_sections(body))
+        return text.replace("frozen_sha256:", f"frozen_sha256: {digest}")
+
+    def test_spec_template_is_a_valid_draft_and_matches_the_guide(self) -> None:
+        guide = (SKILL_ROOT / "references" / "change-spec.md").read_text(
+            encoding="utf-8"
+        )
+        _, body = self.module.split_header(self.spec())
+
+        self.assertEqual(self.problems(self.spec()), [])
+        self.assertEqual(
+            tuple(self.module.split_sections(body)), self.module.SECTIONS["spec"]
+        )
+        for name in self.module.SECTIONS["spec"]:
+            self.assertIn(f"| {name} |", guide)
+        allowed = self.module.VERDICT_COLUMNS[
+            ("spec", "Acceptance checks", "Before the change")
+        ]
+        for verdict in allowed:
+            self.assertIn(f"| {verdict.capitalize()} |", guide)
+
+    def test_frozen_sections_of_each_record_are_documented(self) -> None:
+        text = (SKILL_ROOT / "references" / "record-format.md").read_text(
+            encoding="utf-8"
+        )
+
+        for kind, names in self.module.FROZEN_SECTIONS.items():
+            self.assertIn(f"| `{kind}` | {', '.join(names)} |", text)
+
+    def test_approved_spec_passes_until_a_frozen_section_changes(self) -> None:
+        frozen = self.frozen_spec("tests/test_a.py", b"assert True\n")
+        answered = frozen.replace("## Evidence\n", "## Evidence\n\n- More.\n")
+        weakened = frozen.replace("| Not run |", "| Passes |")
+
+        self.assertEqual(self.problems(frozen), [])
+        self.assertEqual(self.problems(answered), [])
+        self.assertTrue(
+            any("changed after approval" in p for p in self.problems(weakened))
+        )
+
+    def test_approved_spec_must_have_been_frozen(self) -> None:
+        text = re.sub(
+            r"frozen_sha256: .*", "frozen_sha256:", self.frozen_spec("a.py", b"")
+        )
+
+        self.assertEqual(
+            self.problems(text),
+            ["decided spec record was never frozen (no `frozen_sha256`)"],
+        )
+
+    def test_spec_check_files_need_a_repository_path_and_a_digest(self) -> None:
+        for name in ("../a.py", "/etc/a.py", "C:/a.py", "tests\\a.py", "./a.py"):
+            with self.subTest(name=name):
+                self.assertEqual(
+                    self.problems(self.frozen_spec(name, b"")),
+                    [
+                        f"section `Check files`: `{name}` is not a path "
+                        "inside the repository"
+                    ],
+                )
+        text = self.spec().replace(
+            "| <path from the repository root> | A1 | <digest> |",
+            "| tests/a.py | A1 | abc |\n| tests/a.py | A1 | |",
+        )
+        self.assertEqual(
+            self.problems(text),
+            [
+                "section `Check files`: `tests/a.py` has no SHA-256 digest: abc",
+                "section `Check files`: `tests/a.py` is listed twice",
+                "section `Check files`: `tests/a.py` has no SHA-256 digest: (empty)",
+            ],
+        )
+
+    def test_spec_without_check_files_must_say_why(self) -> None:
+        table = self.spec().split("## Check files\n")[1].split("## Opposite")[0]
+
+        self.assertEqual(
+            self.problems(self.spec().replace(table, "\nNone: checked by hand.\n\n")),
+            [],
+        )
+        self.assertTrue(
+            any(
+                "`None:` and the reason" in p
+                for p in self.problems(self.spec().replace(table, "\nThe tests.\n\n"))
+            )
+        )
+
+    def test_root_option_compares_check_files_with_their_digests(self) -> None:
+        repository = self.folder / "repository"
+        (repository / "tests").mkdir(parents=True)
+        check = repository / "tests" / "test_a.py"
+        check.write_bytes(b"assert total == 3\n")
+        (self.folder / "spec.md").write_text(
+            self.frozen_spec("tests/test_a.py", check.read_bytes()), encoding="utf-8"
+        )
+        root = ("--check", "--root", str(repository))
+        self.assertEqual(self.run_main(*root)[0], 0)
+
+        check.write_bytes(b"assert True\n")
+        code, output = self.run_main(*root)
+        self.assertEqual(code, 1)
+        self.assertIn("check file `tests/test_a.py` changed", output)
+        self.assertEqual(self.run_main("--check")[0], 0)
+
+        check.unlink()
+        self.assertIn("does not exist", self.run_main(*root)[1])
+        self.assertEqual(self.run_main("--root", str(repository / "no"))[0], 2)
+
+    def test_root_option_refuses_a_link_that_leaves_the_repository(self) -> None:
+        repository = self.folder / "repository"
+        repository.mkdir()
+        outside = self.folder / "outside.py"
+        outside.write_bytes(b"x\n")
+        (repository / "a.py").symlink_to(outside)
+        (self.folder / "spec.md").write_text(
+            self.frozen_spec("a.py", b"x\n"), encoding="utf-8"
+        )
+
+        self.assertIn(
+            "points outside the repository",
+            self.run_main("--root", str(repository))[1],
+        )
+
+    def test_hash_option_prints_the_digest_of_each_file(self) -> None:
+        path = self.folder / "a.py"
+        path.write_bytes(b"x\r\n")
+
+        for extra, expected in (([], 0), ([str(self.folder / "absent")], 2)):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                code = self.module.main(["--hash", str(path), *extra])
+            self.assertEqual(code, expected)
+            if not extra:
+                self.assertEqual(
+                    output.getvalue(),
+                    f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
+                    f"{path.as_posix()}\n",
+                )
 
     def test_files_without_a_record_header_are_ignored(self) -> None:
         (self.folder / "notes.md").write_text("# Notes\n", encoding="utf-8")

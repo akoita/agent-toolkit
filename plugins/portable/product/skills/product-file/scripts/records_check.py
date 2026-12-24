@@ -67,10 +67,19 @@ SECTIONS = {
         "Decision",
         "Evidence",
     ),
+    "spec": (
+        "Goal",
+        "Non-goals",
+        "Acceptance checks",
+        "Check files",
+        "Opposite case",
+        "Evidence",
+    ),
 }
-# Sections frozen at release: their digest goes in `frozen_sha256`.
+# Sections frozen at release or approval: their digest goes in `frozen_sha256`.
 FROZEN_SECTIONS = {
     "release": ("Goal", "Evidence needed", "When to check", "Triggers"),
+    "spec": ("Goal", "Non-goals", "Acceptance checks", "Check files"),
 }
 # Table columns whose cells must hold one of a fixed set of verdicts,
 # as (record type, section, column) -> allowed verdicts.
@@ -93,6 +102,11 @@ VERDICT_COLUMNS = {
         "gap",
         "not enough evidence",
     ),
+    ("spec", "Acceptance checks", "Before the change"): (
+        "fails",
+        "passes",
+        "not run",
+    ),
     ("obligations", "Obligations", "Applies"): (
         "applies",
         "probably",
@@ -109,6 +123,7 @@ HEADER_LINE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 HEADING = re.compile(r"^##\s+(.+?)\s*$")
 PLACEHOLDER = re.compile(r"<[^<>\n]+>")
 FENCE = re.compile(r"^(```|~~~)")
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 @dataclass
@@ -185,6 +200,67 @@ def frozen_digest(kind: str, sections: dict[str, str]) -> str | None:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def is_repository_path(name: str) -> bool:
+    """Tell whether a name is a plain path inside the repository."""
+    return (
+        bool(name)
+        and "\\" not in name
+        and not re.match(r"^(/|[A-Za-z]:)", name)
+        and all(part not in ("", ".", "..") for part in name.split("/"))
+    )
+
+
+def check_files_problems(text: str, status: str, root: Path | None) -> list[str]:
+    """Check a spec's `Check files` table, and the files themselves with a root."""
+    if text.strip().lower().startswith("none:"):
+        return []
+    names = table_column(text, "File")
+    digests = table_column(text, "SHA-256")
+    if names is None or digests is None:
+        return [
+            "section `Check files` needs a table with `File` and `SHA-256` "
+            "columns, or `None:` and the reason"
+        ]
+    if not names:
+        return ["section `Check files` lists no file"]
+    problems: list[str] = []
+    seen: set[str] = set()
+    for name, digest in zip(names, digests):
+        name, digest = name.strip("`"), digest.strip("`")
+        if status == "draft" and (
+            PLACEHOLDER.fullmatch(name) or PLACEHOLDER.fullmatch(digest)
+        ):
+            continue
+        if not is_repository_path(name):
+            problems.append(
+                f"section `Check files`: `{name}` is not a path inside the repository"
+            )
+            continue
+        if name in seen:
+            problems.append(f"section `Check files`: `{name}` is listed twice")
+        seen.add(name)
+        if not SHA256.fullmatch(digest):
+            problems.append(
+                f"section `Check files`: `{name}` has no SHA-256 digest: "
+                f"{digest or '(empty)'}"
+            )
+            continue
+        if root is None:
+            continue
+        path = root / name
+        if not path.resolve().is_relative_to(root.resolve()):
+            problems.append(f"check file `{name}` points outside the repository")
+        elif not path.is_file():
+            problems.append(f"check file `{name}` does not exist")
+        else:
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual != digest:
+                problems.append(
+                    f"check file `{name}` changed: recorded {digest}, found {actual}"
+                )
+    return problems
+
+
 def parse_date(value: str) -> dt.date | None:
     """Parse a YYYY-MM-DD date, or return None."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
@@ -195,8 +271,11 @@ def parse_date(value: str) -> dt.date | None:
         return None
 
 
-def check_record(record: Record, today: dt.date) -> None:
-    """Append every problem found to the record."""
+def check_record(record: Record, today: dt.date, root: Path | None = None) -> None:
+    """Append every problem found to the record.
+
+    With `root`, also compare a spec's check files with their digests.
+    """
     fields = record.fields
     problems = record.problems
 
@@ -271,19 +350,27 @@ def check_record(record: Record, today: dt.date) -> None:
                         f"YYYY-MM-DD date: {cell or '(empty)'}"
                     )
 
+        if kind == "spec" and record.sections.get("Check files", "").strip():
+            problems.extend(
+                check_files_problems(record.sections["Check files"], status, root)
+            )
+
     if kind in FROZEN_SECTIONS:
         frozen = fields.get("frozen_sha256", "")
         if frozen:
-            if not fields.get("released_on"):
+            if kind == "release" and not fields.get("released_on"):
                 problems.append("`frozen_sha256` is set but `released_on` is not")
             if frozen != frozen_digest(kind, record.sections):
                 names = ", ".join(FROZEN_SECTIONS[kind])
+                event = "release" if kind == "release" else "approval"
                 problems.append(
-                    f"frozen sections changed after release ({names}); "
+                    f"frozen sections changed after {event} ({names}); "
                     "the plan no longer matches `frozen_sha256`"
                 )
         elif status == "decided":
-            problems.append("decided release record was never frozen (no `frozen_sha256`)")
+            problems.append(
+                f"decided {kind} record was never frozen (no `frozen_sha256`)"
+            )
 
     if status == "decided":
         leftovers = [
@@ -350,6 +437,17 @@ def print_digest(path: Path) -> int:
     return 0
 
 
+def print_hashes(paths: list[Path]) -> int:
+    """Print the SHA-256 and path of each file, for a spec's `Check files`."""
+    for path in paths:
+        if not path.is_file():
+            print(f"Not a file: {path}", file=sys.stderr)
+            return 2
+    for path in paths:
+        print(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.as_posix()}")
+    return 0
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument(
@@ -360,6 +458,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         metavar="FILE",
         help="print the frozen-section digest of one record and exit",
+    )
+    parser.add_argument(
+        "--hash",
+        type=Path,
+        nargs="+",
+        metavar="FILE",
+        help="print the SHA-256 of each check file and exit",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        metavar="REPOSITORY",
+        help="also compare the check files of each spec with this repository",
     )
     parser.add_argument(
         "--check",
@@ -379,8 +490,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.digest is not None:
         return print_digest(args.digest)
+    if args.hash is not None:
+        return print_hashes(args.hash)
     if args.folder is None:
-        print("Give a folder, or --digest FILE.", file=sys.stderr)
+        print("Give a folder, --digest FILE or --hash FILE.", file=sys.stderr)
+        return 2
+    if args.root is not None and not args.root.is_dir():
+        print(f"Not a folder: {args.root}", file=sys.stderr)
         return 2
     folder: Path = args.folder
     if not folder.is_dir():
@@ -389,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
     today = args.today or dt.date.today()
     records = load_records(folder)
     for record in records:
-        check_record(record, today)
+        check_record(record, today, args.root)
     print(render(records, folder))
     if args.check and any(record.problems for record in records):
         return 1

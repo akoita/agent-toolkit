@@ -25,6 +25,9 @@ The bundle ships `product-file`, which:
 - writes a **three-horizon architecture note**: whether what is built fits
   the direction now, in about six months and in about eighteen months, with
   the runway of each money source and each gap as an owner decision;
+- drafts a **change spec** from an issue: goal, non-goals and acceptance
+  checks, each run before the change, then frozen by digest together with the
+  files that decide them once the owner approves;
 - argues the opposite case before the owner decides, and never marks a
   record as decided itself;
 - checks records for missing fields, missing sections and reviews that are
@@ -35,8 +38,8 @@ Records are plain Markdown. They borrow vocabulary from recognised standards
 with the ISO/IEC/IEEE 12207 disposal process and ITIL service retirement,
 the Obligations record with ISO/IEC 27001:2022 control 5.31, the Release
 record with the ISO/IEC/IEEE 12207 validation and transition processes, the
-architecture note with TOGAF transition architectures) in a just-enough
-form. They are not a certification and not legal advice.
+architecture note with TOGAF transition architectures, the change spec with
+ISO/IEC/IEEE 29148 verification criteria) in a just-enough form. They are not a certification and not legal advice.
 
 ## Install
 
