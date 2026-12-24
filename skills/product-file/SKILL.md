@@ -11,7 +11,8 @@ description: >-
   keep, adjust or roll it back, to triage which legal, regulatory and security duties apply and
   who decides each one, to plan or replay the retirement of a product, service, deployment
   or feature, to check whether the architecture fits the direction now, in
-  six months and in eighteen months, or to check decision records for missing fields and due
+  six months and in eighteen months, to turn an issue into a change spec with
+  acceptance checks, or to check decision records for missing fields and due
   reviews.
   Drafts, argues the opposite case and gathers evidence; a named person
   decides.
@@ -165,6 +166,27 @@ exposure, and when a money source starts or ends.
 5. **Hand over each gap as one owner decision** with options. Correct the
    Direction record when the note finds an error in it.
 
+## Prepare a change spec
+
+Use this before someone else, often an agent, builds a change whose result a
+weak check could let through. Skip it for trivial changes.
+
+1. **Read first.** Read the issue and its comments, the code it touches, the
+   tests that cover it today and the project's instructions.
+2. **Draft** from [the template](assets/spec.md), following
+   [the change spec guide](references/change-spec.md). Turn each acceptance
+   criterion into one observable behaviour with one command. Record what the
+   issue leaves open as an assumption.
+3. **Run each command before the change** and record `Fails` or `Passes`. If
+   every check already passes, the spec does not test the change.
+4. **List every file that decides a result** under `Check files`, with digests
+   from `python3 scripts/records_check.py --hash <file>...`.
+5. **Argue the opposite case,** starting with the laziest change that passes
+   every check and still misses the goal. Add the check that would catch it.
+6. **Hand over for approval.** After the owner approves, put the value from
+   `--digest` in `frozen_sha256` and record their decision. Never edit a
+   frozen section or a check file afterwards; propose a new spec instead.
+
 ## Check the records
 
 From this skill's directory:
@@ -176,7 +198,8 @@ python3 scripts/records_check.py /path/to/records --check
 
 The first prints one row per record with its problems. The second exits 1
 when a record has a missing field, a missing section, an invalid date or a
-review that is due, so it can run in CI. The script only reads.
+review that is due, so it can run in CI. Add `--root /path/to/repository` to
+compare a spec's check files with their digests. The script only reads.
 
 ## Report
 
