@@ -5,18 +5,6 @@
   },
   "plugins": [
     {
-      "name": "codex-maestro",
-      "source": {
-        "source": "local",
-        "path": "./plugins/codex/codex-maestro"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Developer Tools"
-    },
-    {
       "name": "codex-security",
       "source": {
         "source": "local",

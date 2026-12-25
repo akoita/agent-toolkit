@@ -18,7 +18,6 @@ from plugin_versions import (  # noqa: E402
 PACKAGES = {
     "plugins/claude/baseline": "plugins/claude/baseline/.claude-plugin/plugin.json",
     "plugins/claude/product": "plugins/claude/product/.claude-plugin/plugin.json",
-    "plugins/claude/maestro": "plugins/claude/maestro/.claude-plugin/plugin.json",
     "plugins/claude/security": "plugins/claude/security/.claude-plugin/plugin.json",
     "plugins/claude/utilities": (
         "plugins/claude/utilities/.claude-plugin/plugin.json"
@@ -29,9 +28,6 @@ PACKAGES = {
     "plugins/codex/codex-product": (
         "plugins/codex/codex-product/.codex-plugin/plugin.json"
     ),
-    "plugins/codex/codex-maestro": (
-        "plugins/codex/codex-maestro/.codex-plugin/plugin.json"
-    ),
     "plugins/codex/codex-security": (
         "plugins/codex/codex-security/.codex-plugin/plugin.json"
     ),
@@ -40,7 +36,6 @@ PACKAGES = {
     ),
     "plugins/portable/baseline": "plugins/portable/baseline/plugin.json",
     "plugins/portable/product": "plugins/portable/product/plugin.json",
-    "plugins/portable/codex-maestro": "plugins/portable/codex-maestro/plugin.json",
     "plugins/portable/security": "plugins/portable/security/plugin.json",
     "plugins/portable/utilities": "plugins/portable/utilities/plugin.json",
 }
@@ -79,8 +74,8 @@ class BumpDetectionTests(unittest.TestCase):
                 "plugins/portable/security",
             ),
             (
-                "plugins/portable/codex-maestro/skills/codex-maestro/SKILL.md",
-                "plugins/portable/codex-maestro",
+                "plugins/portable/utilities/skills/plan-milestone/SKILL.md",
+                "plugins/portable/utilities",
             ),
         )
         for changed, package in cases:
@@ -96,31 +91,31 @@ class BumpDetectionTests(unittest.TestCase):
 
     def test_changed_package_without_bump_is_reported(self) -> None:
         stale = packages_needing_bump(
-            changed=["plugins/claude/maestro/skills/maestro/SKILL.md"],
+            changed=["plugins/claude/security/skills/security-audit/SKILL.md"],
             packages=PACKAGES,
             base_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
             head_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
         )
 
-        self.assertEqual(stale, ["plugins/claude/maestro"])
+        self.assertEqual(stale, ["plugins/claude/security"])
 
     def test_changed_package_with_bump_passes(self) -> None:
         stale = packages_needing_bump(
-            changed=["plugins/claude/maestro/README.md"],
+            changed=["plugins/claude/security/README.md"],
             packages=PACKAGES,
             base_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
             head_versions={
-                "plugins/claude/maestro": "0.3.2",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.2",
+                "plugins/codex/codex-security": "0.3.1",
             },
         )
 
@@ -131,12 +126,12 @@ class BumpDetectionTests(unittest.TestCase):
             changed=["README.md", "docs/updating.md", "tests/test_version_gate.py"],
             packages=PACKAGES,
             base_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
             head_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
         )
 
@@ -144,15 +139,15 @@ class BumpDetectionTests(unittest.TestCase):
 
     def test_new_package_needs_no_bump(self) -> None:
         stale = packages_needing_bump(
-            changed=["plugins/codex/codex-maestro/.codex-plugin/plugin.json"],
+            changed=["plugins/codex/codex-security/.codex-plugin/plugin.json"],
             packages=PACKAGES,
             base_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": None,
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": None,
             },
             head_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.1.0",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.1.0",
             },
         )
 
@@ -160,15 +155,15 @@ class BumpDetectionTests(unittest.TestCase):
 
     def test_prefix_collision_does_not_count_as_touched(self) -> None:
         stale = packages_needing_bump(
-            changed=["plugins/claude/maestro-extra/SKILL.md"],
+            changed=["plugins/claude/security-extra/SKILL.md"],
             packages=PACKAGES,
             base_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
             head_versions={
-                "plugins/claude/maestro": "0.3.1",
-                "plugins/codex/codex-maestro": "0.3.1",
+                "plugins/claude/security": "0.3.1",
+                "plugins/codex/codex-security": "0.3.1",
             },
         )
 

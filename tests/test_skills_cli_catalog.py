@@ -9,13 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_ROOT = ROOT / "skills"
 PORTABLE_SECURITY_SKILLS = ROOT / "plugins" / "portable" / "security" / "skills"
-PORTABLE_CODEX_MAESTRO_SKILLS = (
-    ROOT / "plugins" / "portable" / "codex-maestro" / "skills"
-)
 PORTABLE_UTILITIES_SKILLS = ROOT / "plugins" / "portable" / "utilities" / "skills"
 CLAUDE_SECURITY_SKILLS = ROOT / "plugins" / "claude" / "security" / "skills"
 CODEX_SECURITY_SKILLS = ROOT / "plugins" / "codex" / "codex-security" / "skills"
-CODEX_MAESTRO_SKILLS = ROOT / "plugins" / "codex" / "codex-maestro" / "skills"
 CLAUDE_UTILITIES_SKILLS = ROOT / "plugins" / "claude" / "utilities" / "skills"
 CODEX_UTILITIES_SKILLS = ROOT / "plugins" / "codex" / "codex-utilities" / "skills"
 PORTABLE_BASELINE_SKILLS = ROOT / "plugins" / "portable" / "baseline" / "skills"
@@ -39,12 +35,9 @@ UTILITIES_SKILLS = ("document-software", "plan-milestone")
 BASELINE_SKILLS = ("project-baseline",)
 PRODUCT_SKILLS = ("product-file",)
 CANONICAL_SKILLS = {
-    "maestro": ROOT / "plugins" / "claude" / "maestro" / "skills" / "maestro",
-    "codex-maestro": PORTABLE_CODEX_MAESTRO_SKILLS / "codex-maestro",
     **{name: PORTABLE_UTILITIES_SKILLS / name for name in UTILITIES_SKILLS},
     **{name: PORTABLE_BASELINE_SKILLS / name for name in BASELINE_SKILLS},
     **{name: PORTABLE_PRODUCT_SKILLS / name for name in PRODUCT_SKILLS},
-    "setup-agent-toolkit": ROOT / "tools" / "setup-agent-toolkit",
     **{name: PORTABLE_SECURITY_SKILLS / name for name in SECURITY_SKILLS},
 }
 IGNORED_DIRECTORY_NAMES = {"__pycache__"}
@@ -60,8 +53,6 @@ SPEC.loader.exec_module(sync_skills)
 def mirrors_for(name: str) -> list[Path]:
     """Every generated copy of a canonical skill."""
     mirrors = [CATALOG_ROOT / name]
-    if name == "codex-maestro":
-        mirrors.append(CODEX_MAESTRO_SKILLS / name)
     if name in SECURITY_SKILLS:
         mirrors.extend(
             [CLAUDE_SECURITY_SKILLS / name, CODEX_SECURITY_SKILLS / name]

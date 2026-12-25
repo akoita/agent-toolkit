@@ -23,7 +23,7 @@ MAX_NAME = 64
 MAX_DESCRIPTION = 1024
 STATUSES = {"Supported", "Not supported"}
 # Skills that need another platform's features. Keep in step with the README.
-UNSUPPORTED = {"maestro", "codex-maestro", "setup-agent-toolkit"}
+UNSUPPORTED: set[str] = set()
 
 
 def catalog_skills() -> dict[str, Path]:

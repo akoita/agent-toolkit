@@ -16,7 +16,6 @@ plugins/
 └── portable/<plugin>/                # Agent Plugins portable source packages
     ├── plugin.json
     └── skills/<skill>/
-tools/<name>/                         # Standalone skills, not shipped as plugins
 skills/<skill>/                       # skills CLI mirrors of canonical sources
                                       # (a skill shared across platforms is also
                                       #  mirrored into the other platform's package)
@@ -26,30 +25,28 @@ docs/                                 # Mechanics shared by every skill
 ```
 
 Eligible Codex skill plugins use an Agent Plugins v1.0.0 package as their
-canonical source. `plugins/portable/codex-maestro/` generates only the native
-Codex adapter. `plugins/portable/security/` generates the native Codex adapter
-and, because its skill bodies are shared byte-for-byte, a native Claude mirror.
-That Claude adapter does not mean Claude Code consumes the Agent Plugins format.
-Claude manifests, agent definitions, installation scopes, and runtime behavior
-remain client-specific; Claude Maestro is a separate native implementation.
+canonical source. Each package under `plugins/portable/` generates the native
+Codex adapter and, because its skill bodies are shared byte-for-byte, a native
+Claude mirror. That Claude adapter does not mean Claude Code consumes the Agent
+Plugins format. Claude manifests, agent definitions, installation scopes, and
+runtime behavior remain client-specific.
 
 Top-level `skills/` is a checked-in distribution catalog for the skills CLI,
 not a second source of truth. Each directory is an exact mirror of its canonical
-plugin skill or standalone tool, including nested scripts, references, and
-`agents/openai.yaml` metadata.
+plugin skill, including nested scripts, references, and `agents/openai.yaml`
+metadata.
 
 It has to be a real copy. The skills CLI discovers a top-level `skills/`
 directory by default and does not follow symlinks. Without the catalog the
-default `npx skills add` finds only `maestro`, with no error — and a silently
-partial catalog is a worse failure than duplication. `--full-depth` finds every
+default `npx skills add` finds only part of the skills, with no error — and a
+silently partial catalog is a worse failure than duplication. `--full-depth` finds every
 skill without the mirror, but nothing prompts a user to pass it.
 
-The catalog is not the only generated mirror. `codex-maestro` is authored in
-its portable package and mirrored into its native Codex package. A skill whose
-content is genuinely platform-neutral can also be shipped by both platforms:
-the `security` skills are authored in the portable package and mirrored into
-both native packages. A platform-specific counterpart remains a separate
-canonical source, as Claude `maestro` does.
+The catalog is not the only generated mirror. A skill whose content is
+platform-neutral is shipped by both platforms: the `security` skills, for
+example, are authored in the portable package and mirrored into both native
+packages. A platform-specific skill would keep a separate canonical source in
+its native package.
 
 Edit the canonical source first, then run:
 
@@ -69,7 +66,7 @@ generated-adapter drift.
 | Content | Location |
 | --- | --- |
 | What a skill does, its models, agents, and manual install | That skill's `README.md` |
-| Multi-phase procedure, worker contracts, result formats | That skill's `SKILL.md` |
+| Multi-phase procedure, result formats | That skill's `SKILL.md` |
 | Mechanics identical across skills | `docs/` |
 | Catalog and quickstart | Root `README.md` |
 
@@ -83,10 +80,9 @@ applies to one skill belongs with that skill, not at the end of the README.
 
 ## Adding a skill
 
-1. Decide whether it ships as a plugin or a standalone tool. Give a workflow
-   its own plugin when it needs an independent install or release lifecycle;
-   bundle skills only when users should normally install and version them
-   together. Standalone workflows live under `tools/`.
+1. Decide which plugin ships it. Give a workflow its own plugin when it needs
+   an independent install or release lifecycle; bundle skills only when users
+   should normally install and version them together.
 2. For an eligible Codex skill plugin, create the canonical Agent Plugins
    package under `plugins/portable/<plugin>/`; generate its native adapter under
    `plugins/codex/<plugin>/`. Create Claude-only packages directly under

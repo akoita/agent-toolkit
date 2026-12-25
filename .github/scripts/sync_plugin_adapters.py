@@ -20,7 +20,6 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 EXTENSION_NAMESPACE = "io.github.akoita.agent-toolkit"
 PORTABLE_MANIFESTS = (
-    Path("plugins/portable/codex-maestro/plugin.json"),
     Path("plugins/portable/security/plugin.json"),
     Path("plugins/portable/utilities/plugin.json"),
     Path("plugins/portable/baseline/plugin.json"),

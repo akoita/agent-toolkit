@@ -1,8 +1,11 @@
 # agent-toolkit
 
-Project-agnostic agent skills, workers, and plugin packages for Claude Code and
-Codex. Most skills also run in [Agent Forge](#agent-forge-compatibility). Both platforms are first-class; platform-specific configuration stays
-isolated so each tool loads only the format it understands.
+Project-agnostic agent skills and plugin packages for Claude Code and Codex:
+security review, software documentation, milestone planning, a repository
+baseline, and product decision records. Every skill also runs in
+[Agent Forge](#agent-forge-compatibility). Both platforms are first-class;
+platform-specific configuration stays isolated so each tool loads only the
+format it understands.
 
 > **Experimental.** Used regularly by the maintainer, but not comprehensively
 > tested. Review generated changes before relying on them.
@@ -17,8 +20,10 @@ marketplace names and metadata.
 
 | Capability | Agent Plugins package | Native Codex install | Claude Code |
 | --- | --- | --- | --- |
-| Orchestration | [`codex-maestro`](plugins/portable/codex-maestro/) | `codex-maestro@agent-toolkit` | Native-only `maestro`; separate implementation |
 | Security | [`security`](plugins/portable/security/) | `codex-security@agent-toolkit` | Native-only `security`; generated skill mirror |
+| Utilities | [`utilities`](plugins/portable/utilities/) | `codex-utilities@agent-toolkit` | Native-only `utilities`; generated skill mirror |
+| Baseline | [`baseline`](plugins/portable/baseline/) | `codex-baseline@agent-toolkit` | Native-only `baseline`; generated skill mirror |
+| Product | [`product`](plugins/portable/product/) | `codex-product@agent-toolkit` | Native-only `product`; generated skill mirror |
 
 Claude Code does not currently consume the Agent Plugins package format, so its
 packages are deliberately excluded from this compatibility claim. Native
@@ -50,9 +55,6 @@ npx skills add akoita/agent-toolkit --skill security-review -a universal
 | `plan-milestone` | Supported | Reading the tracker needs sandbox network. Not live-tested. |
 | `project-baseline` | Supported | Install the skills it delegates to, such as `document-software`. |
 | `product-file` | Supported | Not live-tested. |
-| `maestro` | Not supported | Needs Claude Code named subagents and agent teams. |
-| `codex-maestro` | Not supported | Needs Codex custom agents. |
-| `setup-agent-toolkit` | Not supported | Installs and configures Claude Code and Codex only. |
 
 Every skill in `skills/` loads in Agent Forge without warnings; CI checks this
 with Agent Forge's own loader. The [recorded runs](docs/evaluations/agent-forge/README.md)
@@ -62,13 +64,6 @@ are the evidence for the two marked rows.
 
 A plugin is the unit of installation and versioning; it ships one or more
 skills. Everything below installs from the same marketplace.
-
-### Orchestration
-
-| Plugin | Platform | Install as | What it does |
-| --- | --- | --- | --- |
-| [maestro](plugins/claude/maestro/) | Claude Code | `maestro@agent-toolkit` | Capability-based orchestration across named subagents, agent teams, and dynamic workflows. |
-| [codex-maestro](plugins/codex/codex-maestro/) | Codex | `codex-maestro@agent-toolkit` | GPT-6.1 Sol/medium root orchestration with GPT-6 Luna/max workers for bounded implementation and exploration. |
 
 ### Security
 
@@ -95,7 +90,7 @@ format.
 
 The utilities plugin ships `document-software` and `plan-milestone`; future
 additions must remain broadly reusable and independent of the specialized
-Maestro, Security, and setup capabilities.
+Security capabilities.
 
 ### Baseline
 
@@ -117,12 +112,6 @@ in the skill that owns it, mostly `document-software`.
 
 `product-file` drafts a record, argues the opposite case and checks records
 for due reviews. A named person takes each decision. Experimental.
-
-### Standalone
-
-| Skill | Platform | What it does |
-| --- | --- | --- |
-| [setup-agent-toolkit](tools/setup-agent-toolkit/) | Codex | Safely inspects, previews, installs, and configures Agent Toolkit without overwriting developer configuration. |
 
 Each plugin's own README covers its skills, configuration, models, and manual
 install. The guides below cover mechanics shared by every plugin.
@@ -151,7 +140,6 @@ codex plugin add <plugin>@agent-toolkit
 The capability plugins on Claude Code, for example:
 
 ```bash
-claude plugin install maestro@agent-toolkit
 claude plugin install security@agent-toolkit
 claude plugin install utilities@agent-toolkit
 claude plugin install baseline@agent-toolkit
@@ -172,19 +160,15 @@ For a portable, skill-only install through the
 plugin — individual skills can be installed without their plugin:
 
 ```bash
-npx skills add akoita/agent-toolkit --skill maestro -g -a claude-code
-npx skills add akoita/agent-toolkit --skill codex-maestro -g -a codex
 npx skills add akoita/agent-toolkit --skill security-audit -g -a claude-code
 npx skills add akoita/agent-toolkit --skill document-software -g -a codex
 npx skills add akoita/agent-toolkit --skill plan-milestone -g -a codex
 npx skills add akoita/agent-toolkit --skill project-baseline -g -a claude-code
 npx skills add akoita/agent-toolkit --skill product-file -g -a claude-code
-npx skills add akoita/agent-toolkit --skill setup-agent-toolkit -g -a codex
 ```
 
-This path installs skill directories, not separate Claude agents or Codex
-custom-agent TOMLs. See [Installation](docs/installation.md) for the worker
-setup and tradeoffs. Use `npx skills update -g <skill>` to update a global
+This path installs skill directories, not a plugin's separate Claude agents.
+See [Installation](docs/installation.md) for the tradeoffs. Use `npx skills update -g <skill>` to update a global
 install and `npx skills remove -g <skill>` to remove one.
 
 ## Update
@@ -205,8 +189,7 @@ Packages are released in lockstep, so one repository tag covers every plugin —
 but each installed plugin is still updated on its own. Restart the tool
 afterwards; reloading plugins does not pick up a version change.
 
-Installed another way — from a local path, or with a skill's own installer? The
-steps differ. See [Updating](docs/updating.md).
+Installed another way, such as from a local path or by hand? The steps differ. See [Updating](docs/updating.md).
 
 ## Remove
 
@@ -216,14 +199,13 @@ codex plugin remove <plugin>@agent-toolkit
 ```
 
 Codex requires the `@agent-toolkit` qualifier. See
-[Uninstalling](docs/uninstalling.md) for installer-based and manual installs.
+[Uninstalling](docs/uninstalling.md) for skills CLI and manual installs.
 
 ## Documentation
 
 | Guide | Contents |
 | --- | --- |
-| [Installation](docs/installation.md) | Marketplace, per-project, and agent-led install; scopes |
+| [Installation](docs/installation.md) | Marketplace, skills CLI, and per-project install; scopes |
 | [Updating](docs/updating.md) | Refreshing each install path; checking what you have |
 | [Uninstalling](docs/uninstalling.md) | Removing each install path |
 | [Contributing](docs/contributing.md) | Layout, conventions, adding a skill, releasing |
-| [Routing evaluation](docs/research/2026-09-maestro-routing-evaluation.md) | Orchestrator, worker, and advisor pilot results and methodology |

@@ -2,7 +2,8 @@
 
 How you update depends on how you installed. Installed packages do not track
 this repository, and a stale one fails quietly: the skill still loads, but it
-describes agents, scripts, or defaults the package no longer has.
+describes agents, scripts, or defaults the package no longer has. No skill in
+this repository ships its own installer.
 
 | Installed with | Update with |
 | --- | --- |
@@ -10,8 +11,8 @@ describes agents, scripts, or defaults the package no longer has.
 | `codex plugin add`, Git marketplace | `codex plugin marketplace upgrade agent-toolkit` then `codex plugin add <plugin>@agent-toolkit` |
 | `codex plugin add`, local marketplace | `git pull` in the checkout, then `codex plugin add <plugin>@agent-toolkit` |
 | `npx skills add` | `npx skills update -g <skill>` for a global install, or omit `-g` for a project install |
-| A skill's own installer, symlinked | `git pull` in the checkout |
-| A skill's own installer, copied | Rerun the installer with `--force` |
+| Symlinked by hand to a checkout | `git pull` in the checkout |
+| Copied by hand | Copy the skill directory again |
 
 Restart the tool afterwards. In Claude Code, `/reload-plugins` does not pick up
 a new version.
@@ -38,19 +39,13 @@ checkout is the update and the re-`add` reinstalls from it.
 Update several global skill-only installs together by naming them all:
 
 ```bash
-npx skills update -g codex-maestro maestro setup-agent-toolkit
+npx skills update -g document-software plan-milestone product-file
 ```
 
 A multi-skill plugin such as `security` or `codex-security` has one entry per
 skill (`security-audit`, `security-review`, and so on), so update each name
 you installed. Or name one skill, and omit `-g` for a project-scoped
-installation. This updates the installed skill directory only. Codex Maestro
-0.7.8 uses a GPT-6.1 Sol/medium root with GPT-6 Luna/max workers by default.
-Plugin and skills-CLI updates leave existing custom-agent files untouched, so
-inspect and preserve local customizations before explicitly refreshing them
-with `scripts/install.py --agent-only --force`. Preview and update old managed
-policy blocks with the [setup workflow](../tools/setup-agent-toolkit/SKILL.md),
-then start a fresh task so Codex reloads the route and agent definitions.
+installation. This updates the installed skill directory only.
 
 ## Reinstalling over an existing install
 
@@ -59,18 +54,19 @@ place; no removal step is needed first. Both platforms cache packages by
 version, so a release that does not change the version can be ignored by an
 existing installation.
 
-## What an upgrade leaves behind
+## Removed in 0.8.0
 
-**Renamed files outlive their version.** An installer adds current files but
-does not remove ones a previous version installed under a different name, so a
-stale agent definition can survive an upgrade and keep being loaded. Installers
-in this repository report legacy files they find rather than deleting them;
-retire those separately after confirming nothing still references them.
+Version 0.8.0 removed the `maestro` and `codex-maestro` orchestration plugins
+and the `setup-agent-toolkit` skill. An update does not delete what an earlier
+version installed, so remove these by hand if you had them:
 
-**Customized agent files are yours.** Rerunning an installer with `--force`
-overwrites agent definitions in `$CODEX_HOME/agents/` or `~/.claude/agents/`.
-Back up local edits before forcing a replacement.
-
-Skill-specific installers are documented with their skills:
-[maestro](../plugins/claude/maestro/README.md),
-[codex-maestro](../plugins/codex/codex-maestro/README.md).
+- the plugins: `claude plugin uninstall maestro` and
+  `codex plugin remove codex-maestro@agent-toolkit`;
+- skills CLI copies: `npx skills remove -g maestro codex-maestro
+  setup-agent-toolkit`;
+- agent definitions named `maestro-*.md` in `~/.claude/agents/` and the
+  `implementation-worker.toml`, `exploration-worker.toml` and
+  `luna-worker.toml` files in `$CODEX_HOME/agents/`, after checking that
+  nothing else of yours uses them;
+- the block between the `agent-toolkit:maestro-policy` markers in `AGENTS.md`
+  or `CLAUDE.md`, if the setup skill wrote one.

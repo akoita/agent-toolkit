@@ -7,7 +7,6 @@ Remove a skill the same way it was installed.
 | `claude plugin install` | `claude plugin uninstall <plugin>` |
 | `codex plugin add` | `codex plugin remove <plugin>@agent-toolkit` |
 | `npx skills add` | `npx skills remove -g <skill>` for a global install, or omit `-g` for a project install |
-| A skill's own installer | Rerun the installer with `--uninstall` |
 | Copied by hand | Delete the copied files |
 
 Restart the tool afterwards so it stops loading the removed skill.
@@ -44,8 +43,7 @@ codex plugin marketplace remove agent-toolkit
 Remove the global skill-only installs from their target agents:
 
 ```bash
-npx skills remove -g codex-maestro setup-agent-toolkit
-npx skills remove -g maestro
+npx skills remove -g document-software plan-milestone
 ```
 
 A multi-skill plugin such as `security` or `codex-security` needs one name per
@@ -56,47 +54,7 @@ Omit `-g` for project-scoped installs. With no `-a` filter, the skills CLI
 removes the selected skills from every agent path where it installed them,
 including its canonical shared copy. It never installed Claude's separate
 named-agent definitions, so there is nothing additional to remove for
-`maestro` or, for the same reason, for `security`.
-
-Codex Maestro requires native custom agents. Remove them **before** removing
-the skill, while its installer is still available:
-
-```bash
-python ~/.agents/skills/codex-maestro/scripts/install.py --uninstall --agent-only
-npx skills remove -g codex-maestro
-```
-
-Use the actual installed skill path if it differs. Modified custom-agent files
-are preserved unless you inspect them and explicitly add `--force`.
-
-## Installer-based installs
-
-Not every skill ships its own installer — the security packages, for example,
-don't, so this section does not apply to `security` or `codex-security`. A
-skill that does removes what that installer created:
-
-```bash
-python plugins/codex/codex-maestro/skills/codex-maestro/scripts/install.py --uninstall
-```
-
-This removes the skill directory, whether it was copied or symlinked, and the
-agent definitions the installer wrote. `--skill-only` and `--agent-only` narrow
-it to one or the other, and `--codex-home` and `--skills-root` target a
-non-default location.
-
-The command above assumes a checkout. An installer also ships inside its
-package, so a marketplace install can run the same script without one: take the
-base path from the `PATH` column of `codex plugin list` and call
-`python <path>/skills/<skill>/scripts/install.py --uninstall`.
-
-Agent files you edited are treated as yours: an agent definition that no longer
-matches the shipped template is kept and reported rather than deleted. Rerun
-with `--force` to remove it anyway.
-
-Files a previous version installed under a different name are not removed,
-because the current installer does not know they exist. Legacy files are
-reported on every run; delete those by hand after confirming nothing still
-references them.
+`security`.
 
 ## Files installed by hand
 
