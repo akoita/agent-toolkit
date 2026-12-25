@@ -4,6 +4,9 @@
 - Date: 2026-08-09
 - Scope: Codex skill-only packages
 - Extends: [ADR 0001](0001-agent-plugins-compatibility.md)
+- Note (2026-12-25): version 0.8.0 removed `codex-maestro` and Claude Maestro.
+  The decision still holds for the remaining packages; the text below is kept
+  as written.
 
 ## Context
 

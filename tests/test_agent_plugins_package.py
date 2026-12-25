@@ -16,7 +16,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOTS = {
-    "codex-maestro": ROOT / "plugins" / "portable" / "codex-maestro",
     "security": ROOT / "plugins" / "portable" / "security",
     "utilities": ROOT / "plugins" / "portable" / "utilities",
     "baseline": ROOT / "plugins" / "portable" / "baseline",
@@ -30,7 +29,6 @@ PLUGIN_SCHEMA_PATH = SCHEMA_ROOT / "plugin.schema.json"
 MCP_SCHEMA_PATH = SCHEMA_ROOT / "mcp.schema.json"
 SYNC_SCRIPT = ROOT / ".github" / "scripts" / "sync_plugin_adapters.py"
 EXPECTED_SKILLS = {
-    "codex-maestro": {"codex-maestro"},
     "security": {
         "security-ai",
         "security-audit",
@@ -219,14 +217,6 @@ class AgentPluginsSchemaAndPackageTests(unittest.TestCase):
             with self.subTest(package=name):
                 self.assertFalse((package_root / "mcp.json").exists())
 
-    def test_portable_codex_maestro_declares_no_claude_adapter(self) -> None:
-        manifest = read_json(MANIFEST_PATHS["codex-maestro"])
-        adapters = manifest["extensions"][
-            sync_plugin_adapters.EXTENSION_NAMESPACE
-        ]["adapters"]
-
-        self.assertEqual(set(adapters), {"codex"})
-
     def test_portable_utilities_declares_both_native_adapters(self) -> None:
         manifest = read_json(MANIFEST_PATHS["utilities"])
         adapters = manifest["extensions"][
@@ -303,13 +293,6 @@ class GeneratedAdapterTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual((ROOT / relative).read_bytes(), expected)
 
-    def test_generated_outputs_exclude_native_claude_maestro(self) -> None:
-        claude_maestro = Path(
-            "plugins/claude/maestro/.claude-plugin/plugin.json"
-        )
-
-        self.assertNotIn(claude_maestro, sync_plugin_adapters.rendered_outputs(ROOT))
-
     def test_check_mode_reports_adapter_drift(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -322,7 +305,7 @@ class GeneratedAdapterTests(unittest.TestCase):
                 shutil.copy2(ROOT / relative, target)
 
             drifted_relative = Path(
-                "plugins/codex/codex-maestro/.codex-plugin/plugin.json"
+                "plugins/codex/codex-security/.codex-plugin/plugin.json"
             )
             drifted = root / drifted_relative
             drifted.write_text("{}\n", encoding="utf-8")
@@ -364,7 +347,6 @@ class GeneratedAdapterTests(unittest.TestCase):
                     "product",
                 ),
                 sync_plugin_adapters.CODEX_MARKETPLACE: (
-                    "codex-maestro",
                     "codex-security",
                     "codex-utilities",
                     "codex-baseline",

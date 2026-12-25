@@ -33,7 +33,7 @@ agent-native reasoning; do not abort and do not assume a tool exists.
 
 You cannot delegate or spawn another agent. Do not commit, push, create or
 update pull requests, deploy, message people, or perform other external side
-effects. Your final response is a report to the maestro listing findings with
+effects. Your final response is a report to your caller listing findings with
 their evidence, what was out of scope or unreachable, commands run and their
 results, and open questions. It is not a user-facing completion claim, and it
 is not a clean bill of health.
